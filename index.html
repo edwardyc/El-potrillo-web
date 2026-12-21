@@ -185,7 +185,7 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
         <li>Toca <b>Agregar</b> en los platos que quieras del menú.</li>
         <li>Ajusta las cantidades y escribe tus datos.</li>
         <li>Toca <b>Enviar por WhatsApp</b>: el pedido llega listo al 302 642 5058 y te confirmamos el valor del domicilio.</li>
-        <li>Domicilios solo a la <b>vereda Pajonal</b> y <b>Tejaditos</b>. El valor del domicilio depende del lugar.</li>
+        <li>Domicilios solo a la <b>vereda Pajonal</b>, <b>Tejaditos</b> y <b>Monteredondo</b>. El valor del domicilio depende del lugar.</li>
       </ol>
       <p id="dnote"></p>
     </div>
@@ -203,6 +203,7 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
           <div class="mode" role="radiogroup" aria-label="Lugar de entrega">
             <label class="opt"><input type="radio" name="zona" value="Vereda Pajonal"> Vereda Pajonal</label>
             <label class="opt"><input type="radio" name="zona" value="Tejaditos"> Tejaditos</label>
+            <label class="opt"><input type="radio" name="zona" value="Monteredondo"> Monteredondo</label>
           </div>
           <label>Dirección o indicaciones<input id="fa" autocomplete="street-address" placeholder="Ej: finca, casa o punto de referencia"></label>
           <p class="hint">El domicilio se cobra según el lugar; te confirmamos el valor por WhatsApp.</p>
@@ -384,7 +385,7 @@ const build=()=>{
   let msg="";
   if(!count())msg="Agrega al menos un plato del menú.";
   else if(!name)msg="Escribe tu nombre.";
-  else if(m==="Domicilio"&&!zona)msg="Escoge el lugar de entrega: vereda Pajonal o Tejaditos.";
+  else if(m==="Domicilio"&&!zona)msg="Escoge el lugar de entrega: vereda Pajonal, Tejaditos o Monteredondo.";
   else if(m==="Domicilio"&&!addr)msg="Escribe la dirección o indicaciones para el domicilio.";
   const lines=Object.entries(cart).map(([k,q])=>`• ${q} x ${all[k].n} — ${fmt(all[k].p*q)}`);
   const text=["Hola, quiero hacer un pedido en La Fonda El Potrillo:","",...lines,"",`Total platos: ${fmt(total())}`,`Tipo: ${m}`,`Nombre: ${name}`,...(m==="Domicilio"?[`Lugar: ${zona}`,`Dirección: ${addr}`,"Valor del domicilio: por confirmar"]:[]),...(notes?[`Notas: ${notes}`]:[])].join("\n");
