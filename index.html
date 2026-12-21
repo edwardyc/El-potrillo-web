@@ -293,6 +293,7 @@ const drawDia=()=>{
   const box=document.getElementById("daily");
   if(!dia){box.innerHTML=`<div class="alm"><p class="inc">${diaErr?`No pudimos cargar el menú de hoy. Pregúntalo por WhatsApp al 302 642 5058.`:"Cargando el menú de hoy…"}</p></div>`;return}
   const hasAlm=almGroups().length||dia.incluye||dia.precio;
+  if(!dia.vigente){box.innerHTML=`<div class="alm"><h3>${dia.tarde?"El almuerzo de hoy ya terminó":"Aún no publicamos el almuerzo de hoy"}</h3><p class="inc">${dia.tarde?"Mañana publicamos el nuevo almuerzo. ":""}Escríbenos por WhatsApp al 302 642 5058 y te contamos qué hay.</p></div>`;return}
   if(!dia.activo||(!hasAlm&&!dia.especiales.length)){box.innerHTML=`<div class="alm"><h3>Hoy no hay almuerzo del día publicado</h3><p class="inc">${esc(dia.nota)||"Escríbenos por WhatsApp al 302 642 5058 y te contamos qué hay."}</p></div>`;return}
   const g=almGroups();
   box.innerHTML=`<div class="alm">${hasAlm?`<div class="top"><h3>${esc(dia.titulo)||"Almuerzo del día"}</h3>${dia.precio?`<span class="price">${fmt(dia.precio)}</span>`:""}</div>
@@ -316,7 +317,9 @@ const loadDia=async()=>{
     const r=await fetch(`${CFG.SUPABASE_URL}/rest/v1/menu_dia?id=eq.1&select=*`,{headers:{apikey:CFG.SUPABASE_ANON_KEY}});
     if(!r.ok)throw new Error(r.status);
     const row=(await r.json())[0];if(!row)throw new Error("vacío");
-    dia={activo:row.activo!==false,titulo:row.titulo||"",precio:+row.precio||0,incluye:row.incluye||"",nota:row.nota||"",grupos:Array.isArray(row.grupos)?row.grupos:[],especiales:Array.isArray(row.especiales)?row.especiales.filter(e=>e&&e.nombre):[]};
+    const nowD=new Date(),cut=new Date(Date.UTC(nowD.getUTCFullYear(),nowD.getUTCMonth(),nowD.getUTCDate(),22));if(nowD<cut)cut.setUTCDate(cut.getUTCDate()-1);
+    const pub=row.almuerzo_actualizado?new Date(row.almuerzo_actualizado):null;
+    dia={vigente:!!pub&&pub>cut,tarde:((nowD.getUTCHours()+19)%24)>=17,activo:row.activo!==false,titulo:row.titulo||"",precio:+row.precio||0,incluye:row.incluye||"",nota:row.nota||"",grupos:Array.isArray(row.grupos)?row.grupos:[],especiales:Array.isArray(row.especiales)?row.especiales.filter(e=>e&&e.nombre):[]};
     dia.especiales.forEach((e,i)=>all["esp-"+i]={id:"esp-"+i,n:e.nombre,p:+e.precio||0});
     if(Array.isArray(row.carta)){const c=normCarta(row.carta);if(c.length){menu=c;renderCarta();if(window.__draw)window.__draw()}}
     diaErr=false;

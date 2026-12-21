@@ -17,6 +17,9 @@ create table if not exists public.menu_dia (
 -- Para proyectos creados antes de agregar la carta:
 alter table public.menu_dia add column if not exists carta jsonb not null default '[]'::jsonb;
 
+-- Hora en que se publicó el almuerzo (la página lo oculta a las 5 pm, hora Colombia):
+alter table public.menu_dia add column if not exists almuerzo_actualizado timestamptz;
+
 insert into public.menu_dia (id) values (1) on conflict (id) do nothing;
 
 alter table public.menu_dia enable row level security;
