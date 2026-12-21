@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Fonda El Potrillo</title>
+<meta name="claude:search" content="Sitio web de La Fonda El Potrillo, restaurante bar de comida santandereana. Muestra el menú con precios, el horario de almuerzo y domicilios y el celular de contacto. Estilo de madera oscura con letras doradas y hojas de enredadera, como la carta impresa del restaurante.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a family fonda-bar, warm and proud, illustrated like its own printed carta
+   IDEA the restaurant's printed menu: cream paper, dark wood plaques with screws, gold lettering, ivy on the corners
+   PICTURE the round horse emblem on a dark plank wall with ivy, and the menu itself as the main content
+   COLOUR dark walnut wood, gold #d9a441, cream paper #f3efe6, ivy green; one palette in both themes
+   TYPE Rye (western display, as on the carta plaques) + Montserrat (as on the carta text)
+   LAYOUT nav; hero band = emblem + name + hours card; paper menu in two columns; order builder; contact; phone stacks */
+:root{color-scheme:light;--wood:#2a1a10;--wood2:#3b2617;--gold:#d9a441;--gold2:#f3cf7a;--cream:#f6efe0;--paper:#f3efe6;--ink:#221710;--soft:#5d4d40;--ivy:#2f6b2c;--line:#d8cdb8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rye,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+a{color:inherit}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.woodbg{background-color:var(--wood);background-image:repeating-linear-gradient(90deg,#0000 0 118px,#00000055 118px 121px,#0000 121px 240px),repeating-linear-gradient(90deg,#ffffff06 0 3px,#0000 3px 17px),linear-gradient(180deg,var(--wood2),var(--wood));color:var(--cream)}
+nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding:8px max(5vw,16px);background:#1d120b;color:var(--cream);border-bottom:2px solid var(--gold)}
+.brand{font-family:Rye,serif;font-size:20px;color:var(--gold2);text-decoration:none;margin-right:auto;white-space:nowrap}
+nav a:not(.brand){text-decoration:none;font-weight:700;font-size:15px;padding:10px 2px}
+nav a:not(.brand):hover{color:var(--gold2)}
+.pill{background:var(--gold);color:#1d120b!important;border-radius:999px;padding:10px 18px!important}
+.hero{position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px clamp(28px,5vw,72px);align-items:center;position:relative;z-index:1}
+.emblem{justify-self:center;width:min(100%,400px);aspect-ratio:1;border-radius:50%;box-shadow:0 22px 50px #000a;background:#1d120b}
+.emblem img{width:100%;height:100%;display:block;border-radius:50%}
+.hero h1{font-size:clamp(38px,5.6vw,64px);color:var(--gold2)}
+.hero .sub{font-size:18px;margin:14px 0 22px;max-width:32em;color:#eadfca}
+.card{border:2px solid var(--gold);border-radius:14px;background:#00000040;overflow:hidden}
+.card .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 18px;border-top:1px solid #d9a44155;font-weight:700}
+.card .row:first-child{border-top:0}
+.card .row span:last-child{white-space:nowrap;color:var(--gold2)}
+.card .row.today{background:#d9a4411f}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:#7ac46b;box-shadow:0 0 0 4px #7ac46b33}
+.dot.off{background:#d0644a;box-shadow:0 0 0 4px #d0644a33}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font:700 16px Montserrat,sans-serif;text-decoration:none;border:2px solid var(--gold);cursor:pointer}
+.btn.g{background:var(--gold);color:#1d120b}
+.btn.o{background:transparent;color:var(--gold2)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--ivy);outline-offset:2px}
+.ivy{position:absolute;top:0;width:min(34vw,320px);height:auto;pointer-events:none;z-index:0}
+.ivy.l{left:0}.ivy.r{right:0;transform:scaleX(-1)}
+.plaque{display:inline-flex;align-items:center;gap:16px;background:linear-gradient(180deg,#4a3020,#2a1a10);color:var(--cream);font-family:Rye,serif;font-size:clamp(22px,2.6vw,28px);padding:8px 22px;border-radius:999px;box-shadow:0 0 0 3px var(--paper),0 0 0 5px #8b8279;margin:6px 0 18px}
+.plaque::before,.plaque::after{content:"";width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#eee,#8a8a8a);flex:none}
+.menuhead{text-align:center;margin-bottom:28px}
+.menuhead h2{font-size:clamp(44px,7vw,76px);color:var(--wood)}
+.menuhead p{margin:4px auto 0;color:var(--soft);max-width:36em}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px clamp(28px,5vw,64px)}
+.sec{text-align:center}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;text-align:left;padding:12px 0;border-bottom:1px dashed var(--line)}
+.item h3{font:800 17px Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.item p{grid-column:1;margin:0;color:var(--soft);font-size:15px;font-style:italic}
+.price{grid-row:1/span 2;grid-column:2;align-self:start;background:#fff;border:1.5px solid #9a9086;border-radius:999px;padding:3px 12px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.add{grid-column:1/-1;justify-self:start;margin-top:6px;min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ivy);background:transparent;color:var(--ivy);font:700 14px Montserrat,sans-serif;cursor:pointer}
+.add:hover{background:var(--ivy);color:#fff}
+.note{font-size:14px;color:var(--soft);text-align:center;margin-top:22px}
+.order .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.order h2{font-size:clamp(32px,4.4vw,46px);color:var(--gold2)}
+.order ol{padding-left:22px;margin:16px 0}
+.order li{margin:8px 0}
+.box{background:var(--paper);color:var(--ink);border-radius:16px;padding:clamp(16px,3vw,28px);box-shadow:0 0 0 3px var(--gold)}
+.box h3{font-size:24px;margin-bottom:10px}
+.empty{color:var(--soft);padding:16px 0;margin:0}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font:700 18px Montserrat,sans-serif;cursor:pointer;color:var(--ink)}
+.qty b{min-width:22px;text-align:center}
+.line .t{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;min-width:5.5em;text-align:right}
+.total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;padding:14px 0 4px}
+label{display:grid;gap:6px;font-weight:700;font-size:15px;margin-top:12px}
+input,textarea{font:16px Montserrat,sans-serif;min-height:46px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+.err{color:#a3321c;font-weight:600;margin:10px 0 0}
+.box .btns{margin-top:16px}
+.box .btn.o{color:var(--wood);border-color:var(--wood)}
+.contact .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.contact h3{font-size:22px;color:var(--wood);margin-bottom:8px}
+.contact p{margin:4px 0}
+.big{font-size:26px;font-weight:800;white-space:nowrap}
+footer{background:#1d120b;color:#cdbfa8;text-align:center;font-size:14px;padding:22px 16px}
+footer b{font-family:Rye,serif;font-weight:400;color:var(--gold2);font-size:18px}
+@media(max-width:820px){.hero .wrap,.order .wrap{grid-template-columns:minmax(0,1fr)}.emblem{width:min(78vw,320px)}.cols{grid-template-columns:minmax(0,1fr)}.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+.jump{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:-8px 0 26px}
+.jump a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-weight:700;font-size:15px;text-decoration:none}
+.jump a:hover{border-color:var(--wood)}
+@media(max-width:600px){nav .hide{display:none}.brand{font-size:17px}.ivy{width:40vw;opacity:.7}.hero{padding-block:24px 32px}.hero .wrap{gap:18px}.emblem{width:min(58vw,230px)}.hero h1{font-size:34px;text-align:center}.hero .sub{text-align:center;font-size:16px;margin:10px 0 16px}.status{display:flex;justify-content:center}.btns{justify-content:center}.jump{position:sticky;top:57px;z-index:4;background:var(--paper);padding:8px 0;margin-inline:-16px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-inline:16px}.jump a{flex:none}}
+#qr{display:none}
+body.qrmode>*:not(#qr):not(svg):not(script){display:none!important}
+body.qrmode{background:#1d120b}
+body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 16px}
+.qcard{width:min(100%,420px);border-radius:22px;padding:28px 26px 24px;text-align:center;box-shadow:0 0 0 3px var(--gold),0 24px 60px #000a}
+.qcard img.lg{width:150px;height:150px;border-radius:50%;display:block;margin:0 auto 14px}
+.qcard h2{font-size:30px;color:var(--gold2)}
+.qcard .qbox{background:#fff;border-radius:16px;padding:14px;margin:18px auto 16px;width:min(100%,270px);aspect-ratio:1;display:grid;place-items:center}
+.qcard .qbox img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.qcard .qbox p{color:#5d4d40;margin:0;font-size:14px}
+.qcard .ph{font-size:26px;font-weight:800;color:var(--gold2);margin:4px 0 2px;white-space:nowrap}
+.qcard small{display:block;color:#d8cab3;font-size:14px;line-height:1.5}
+.qhelp{max-width:420px;color:#cdbfa8;font-size:14px;text-align:center;margin:16px auto 0}
+.qhelp a{color:var(--gold2)}
+.mode{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:8px;margin:0;padding:0 14px;min-height:44px;border:1.5px solid var(--line);border-radius:999px;background:#fff;cursor:pointer}
+.opt input{width:18px;min-height:0;height:18px;margin:0;accent-color:var(--ivy)}
+.opt:has(input:checked){border-color:var(--ivy);background:#2f6b2c14}
+#dnote{font-weight:700;color:var(--gold2)}
+.add.in{background:var(--ivy);color:#fff}
+.cartbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:12px;background:var(--ivy);color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:12px 22px;box-shadow:0 8px 24px #0006;white-space:nowrap}
+.cartbar[hidden]{display:none}
+@media(max-width:600px){.line{grid-template-columns:minmax(0,1fr) auto}.line .t{grid-column:2;grid-row:1}.line .qty{grid-column:1/-1}}
+.days{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 26px}
+.days button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:700 15px Montserrat,sans-serif;cursor:pointer}
+.days button[aria-selected=true]{background:var(--wood);border-color:var(--wood);color:var(--gold2)}
+.days button small{font-weight:600;opacity:.75;margin-left:4px}
+.alm{max-width:760px;margin:0 auto;background:#fff;border-radius:16px;padding:clamp(16px,3vw,30px);box-shadow:0 0 0 3px var(--wood)}
+.alm .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+.alm h3{font-size:clamp(24px,3vw,32px);color:var(--wood)}
+.alm .inc{color:var(--soft);margin:4px 0 6px}
+.alm fieldset{border:0;padding:0;margin:16px 0 0}
+.alm legend{font-weight:800;text-transform:uppercase;font-size:14px;letter-spacing:.02em;margin-bottom:8px;padding:0}
+.alm .opts{display:flex;flex-wrap:wrap;gap:8px}
+.alm .sum{margin:18px 0 0;padding:12px 14px;border-radius:10px;background:var(--paper);font-weight:600}
+.alm .btns{margin-top:14px}
+.alm .btn.g:disabled{opacity:.5}
+.esp{font-size:22px;color:var(--wood);margin:24px 0 4px}
+.sample{font-size:13px;color:var(--soft);text-align:center;margin-top:10px}
+.add:disabled{opacity:.45;cursor:not-allowed;background:transparent;color:var(--ivy)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="#inicio">La Fonda El Potrillo</a>
+  <a href="#menu">Menú</a>
+  <a href="#pedido">Pedir</a>
+  <a class="hide" href="#contacto">Contacto</a>
+  <a class="pill" href="tel:+573026425058">Llamar</a>
+</nav>
+
+<header class="band woodbg hero" id="inicio">
+  <svg class="ivy l" viewBox="0 0 300 260" aria-hidden="true"><use href="#vine"/></svg>
+  <div class="wrap">
+    <div class="emblem"><img src="logo.png" alt="Logo de La Fonda El Potrillo, restaurante bar"></div>
+    <div>
+      <h1>La Fonda El Potrillo</h1>
+      <p class="sub">Restaurante bar de comida santandereana: carne oreada, arepa santandereana, cabro con pepitoria, mute y picadas para compartir.</p>
+      <div class="card" id="hours"></div>
+      <div class="status"><span class="dot" id="dot"></span><span id="stat"></span></div>
+      <div class="btns">
+        <a class="btn g" href="#menu">Ver el menú y pedir</a>
+        <a class="btn o" href="tel:+573026425058">Llamar 302 642 5058</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band" id="menu">
+  <div class="wrap">
+    <div class="menuhead"><h2>Menú</h2><p id="mdesc">Cocina santandereana de la casa, preparada para el almuerzo.</p></div>
+    <div class="days" id="days" role="tablist" aria-label="Menú"></div>
+    <div id="carta">
+      <div class="jump" id="jump" role="navigation" aria-label="Categorías del menú"></div>
+      <div class="cols" id="cols"></div>
+    </div>
+    <div id="daily" hidden></div>
+    <p class="note">Precios en pesos colombianos.</p>
+  </div>
+</section>
+
+<section class="band woodbg order" id="pedido">
+  <div class="wrap">
+    <div>
+      <h2>Pide a domicilio o para recoger</h2>
+      <ol>
+        <li>Toca <b>Agregar</b> en los platos que quieras del menú.</li>
+        <li>Ajusta las cantidades y escribe tus datos.</li>
+        <li>Toca <b>Enviar por WhatsApp</b>: el pedido llega listo al 302 642 5058 y te confirmamos el valor del domicilio.</li>
+      </ol>
+      <p id="dnote"></p>
+    </div>
+    <div class="box" aria-live="polite">
+      <h3>Tu pedido</h3>
+      <div id="lines"></div>
+      <div class="total" id="totrow" hidden><span>Total platos</span><span id="tot"></span></div>
+      <form id="of" novalidate>
+        <div class="mode" role="radiogroup" aria-label="Tipo de pedido">
+          <label class="opt"><input type="radio" name="mode" value="Domicilio" checked> Domicilio</label>
+          <label class="opt"><input type="radio" name="mode" value="Recoger en el local"> Recoger en el local</label>
+        </div>
+        <label>Nombre<input id="fn" autocomplete="name" required></label>
+        <label id="addrl">Dirección y barrio<input id="fa" autocomplete="street-address"></label>
+        <label>Notas (opcional)<textarea id="fx" placeholder="Ej: sin ensalada, término de la carne, con qué pagas…"></textarea></label>
+        <p class="err" id="err" hidden></p>
+        <div class="btns"><a class="btn g" id="send" href="https://wa.me/573026425058" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn o" type="button" id="clear">Vaciar</button></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="band contact" id="contacto">
+  <div class="wrap">
+    <div><h3>Celular</h3><p class="big">302 642 5058</p><p><a href="tel:+573026425058">Llamar</a></p></div>
+    <div><h3>Horario</h3><p>Lunes a sábado: 12:00 m – 2:00 pm</p><p>Domingos: 12:00 m – 3:30 pm</p><p>Domicilios: 12:00 m – 1:00 pm</p></div>
+    <div><h3>Visítanos</h3><p>Restaurante y bar con comida santandereana para almorzar en familia.</p></div>
+  </div>
+</section>
+
+<a class="cartbar" id="cartbar" href="#pedido" hidden></a>
+<footer><b>La Fonda El Potrillo</b><br>Restaurante · Bar</footer>
+
+<section id="qr" aria-label="Código QR del menú">
+  <div>
+    <div class="qcard woodbg">
+      <img class="lg" src="logo.png" alt="Logo de La Fonda El Potrillo">
+      <h2>Escanea y mira nuestro menú</h2>
+      <div class="qbox" id="qbox"><p>Cargando código QR…</p></div>
+      <p class="ph">302 642 5058</p>
+      <small>Lunes a sábado 12:00 m – 2:00 pm<br>Domingos 12:00 m – 3:30 pm · Domicilios 12:00 m – 1:00 pm</small>
+    </div>
+    <p class="qhelp">Para imprimir: toma una captura de esta tarjeta, o mantén presionado el código y guárdalo como imagen. <a href="#inicio">Volver a la página</a></p>
+  </div>
+</section>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="lf"><path d="M0 0 C-10 -8 -14 -20 -6 -28 C-2 -22 2 -22 6 -28 C14 -20 10 -8 0 0Z" fill="#3f8a35"/><path d="M0 0 C-4 -10 -5 -18 -6 -28 C-2 -22 0 -16 0 0Z" fill="#2a6324"/><path d="M0 0 V-22" stroke="#a7d18c" stroke-width="1" opacity=".6"/></g>
+    <g id="vine">
+      <path d="M0 10 C80 30 120 60 150 120 C170 160 160 210 140 255 M40 22 C60 70 50 120 70 170 M150 120 C200 110 240 120 290 90" stroke="#3d5a26" stroke-width="3" fill="none"/>
+      <use href="#lf" transform="translate(30 20) rotate(160) scale(1.2)"/><use href="#lf" transform="translate(70 30) rotate(30) scale(1.4)"/>
+      <use href="#lf" transform="translate(110 55) rotate(-150) scale(1.3)"/><use href="#lf" transform="translate(135 90) rotate(60) scale(1.5)"/>
+      <use href="#lf" transform="translate(150 125) rotate(-120) scale(1.3)"/><use href="#lf" transform="translate(160 165) rotate(80) scale(1.2)"/>
+      <use href="#lf" transform="translate(152 205) rotate(-100) scale(1.1)"/><use href="#lf" transform="translate(140 250) rotate(70)"/>
+      <use href="#lf" transform="translate(50 60) rotate(-110) scale(1.1)"/><use href="#lf" transform="translate(55 110) rotate(70) scale(1.2)"/>
+      <use href="#lf" transform="translate(65 160) rotate(-120)"/><use href="#lf" transform="translate(200 112) rotate(10) scale(1.2)"/>
+      <use href="#lf" transform="translate(240 112) rotate(170) scale(1.1)"/><use href="#lf" transform="translate(275 95) rotate(20)"/>
+    </g>
+  </defs>
+</svg>
+
+<script>
+{
+const menu=[
+ {s:"Entradas",items:[
+  {id:"chorizo",n:"Chorizo acaramelado",d:"Chorizo artesanal de cerdo acompañado de yuca al vapor.",p:12000},
+  {id:"chicharron",n:"Chicharrones fritos",d:"Chicharrones fritos de cerdo acompañados de yuca al vapor.",p:20000}]},
+ {s:"Platos",items:[
+  {id:"churrasquito",n:"Churrasquito",d:"Chatas de res (250 a 300 gr), arepa santandereana, papa a la francesa y ensalada de la casa.",p:32000},
+  {id:"semioreada",n:"Semi oreada",d:"300 gr de carne santandereana, papa a la francesa y ensalada de la casa.",p:32000},
+  {id:"pechuga",n:"Pechuga",d:"300 gr de pechuga a la plancha, arepa santandereana, papa a la francesa y ensalada de la casa.",p:32000},
+  {id:"mojarra",n:"Mojarra frita",d:"500 gr de mojarra, arroz al pimentón, patacones y ensalada de la casa.",p:32000},
+  {id:"sobrebarriga",n:"Sobrebarriga",d:"300 gr de sobrebarriga, yuca al vapor, arepa santandereana y ensalada de la casa.",p:32000},
+  {id:"costillas",n:"Costillas BBQ",d:"300 gr de costillitas, papa a la francesa, arepa santandereana y ensalada de la casa.",p:32000},
+  {id:"cabro",n:"Cabro con pepitoria",d:"Arroz con pepitoria, cabro asado, yuca al vapor y arepa santandereana.",p:35000},
+  {id:"hawaiana",n:"Pechuga hawaiana",d:"",p:35000}]},
+ {s:"Picadas",items:[
+  {id:"picada50",n:"Picada de $50.000",d:"Carne oreada, sobrebarriga, pollo, rellena, chorizo, papa amarilla, yuca y arepa santandereana.",p:50000},
+  {id:"picada70",n:"Picada de $70.000",d:"Los mismos ingredientes en la presentación de $70.000.",p:70000}]},
+ {s:"Sopas",items:[
+  {id:"sopa",n:"Sopa pequeña",d:"",p:8000},
+  {id:"sancocho",n:"Sancocho de gallina",d:"Presa de gallina, sopa, arroz y yuca al vapor.",p:22000},
+  {id:"ajiaco",n:"Ajiaco con gallina",d:"",p:22000},
+  {id:"mute",n:"Mute santandereano",d:"Sopa de mute, arroz al pimentón y yuca al vapor.",p:20000}]},
+ {s:"Menú infantil",items:[
+  {id:"infantil",n:"Menú infantil",d:"Pechuga, papa a la francesa, jugo de caja y Bon Bon Bum.",p:17000}]}
+];
+const all={};menu.forEach(g=>g.items.forEach(i=>all[i.id]=i));
+const fmt=n=>"$"+n.toLocaleString("es-CO");
+const left=["Entradas","Platos"];
+const slug=t=>t.toLowerCase().normalize("NFD").replace(/[^a-z]+/g,"-");
+document.getElementById("jump").innerHTML=menu.map(g=>`<a href="#${slug(g.s)}">${g.s}</a>`).join("");
+const sec=g=>`<div class="sec" id="${slug(g.s)}"><div class="plaque">${g.s}</div>${g.items.map(i=>`<div class="item"><h3>${i.n}</h3><span class="price">${fmt(i.p)}</span>${i.d?`<p>${i.d}</p>`:""}<button class="add" type="button" data-id="${i.id}">Agregar</button></div>`).join("")}</div>`;
+document.getElementById("cols").innerHTML=`<div>${menu.filter(g=>left.includes(g.s)).map(sec).join("")}</div><div>${menu.filter(g=>!left.includes(g.s)).map(sec).join("")}</div>`;
+const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const hoy=new Date().getDay();
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const CFG=window.POTRILLO||{};
+let dia=null,diaErr=false,vista=hoy===0?"carta":"hoy";
+const drawDia=()=>{
+  document.getElementById("days").innerHTML=hoy===0?"":[["hoy","Almuerzo de hoy"],["carta","Carta del domingo"]].map(([v,t])=>`<button type="button" role="tab" data-v="${v}" aria-selected="${v===vista}">${t}</button>`).join("");
+  const carta=vista==="carta";
+  document.getElementById("carta").hidden=!carta;
+  document.getElementById("daily").hidden=carta;
+  document.getElementById("mdesc").textContent=carta?(hoy===0?"Carta de domingo: cocina santandereana de la casa.":"La carta completa se sirve y se pide los domingos."):"Arma tu almuerzo escogiendo una opción de cada grupo.";
+  document.querySelectorAll("#cols .add").forEach(b=>{b.disabled=hoy!==0;b.title=hoy!==0?"La carta se pide los domingos":""});
+  if(carta)return;
+  const box=document.getElementById("daily");
+  if(!dia){box.innerHTML=`<div class="alm"><p class="inc">${diaErr?`No pudimos cargar el menú de hoy. Pregúntalo por WhatsApp al 302 642 5058.`:"Cargando el menú de hoy…"}</p></div>`;return}
+  if(!dia.activo||(!almGroups().length&&!dia.especiales.length)){box.innerHTML=`<div class="alm"><h3>Hoy no hay almuerzo del día publicado</h3><p class="inc">${esc(dia.nota)||"Escríbenos por WhatsApp al 302 642 5058 y te contamos qué hay."}</p></div>`;return}
+  const g=almGroups();
+  box.innerHTML=`<div class="alm">${g.length?`<div class="top"><h3>${esc(dia.titulo)||"Almuerzo del día"}</h3>${dia.precio?`<span class="price">${fmt(dia.precio)}</span>`:""}</div>
+  ${dia.incluye?`<p class="inc">Incluye: ${esc(dia.incluye)}</p>`:""}${dia.nota?`<p class="inc"><b>${esc(dia.nota)}</b></p>`:""}
+  ${g.map((x,gi)=>`<fieldset><legend>${esc(x.nombre)}</legend><div class="opts">${x.opciones.map((o,i)=>`<label class="opt"><input type="radio" name="alm-${gi}" value="${i}"${i?"":" checked"}> ${esc(o)}</label>`).join("")}</div></fieldset>`).join("")}
+  <p class="sum" id="almsum"></p>
+  <div class="btns"><button class="btn g" type="button" id="almadd">Agregar almuerzo al pedido</button></div>`:""}
+  ${dia.especiales.length?`<h3 class="esp">${g.length?"También hoy":"Platos de hoy"}</h3>${dia.especiales.map((e,i)=>`<div class="item"><h3>${esc(e.nombre)}</h3><span class="price">${fmt(+e.precio||0)}</span>${e.detalle?`<p>${esc(e.detalle)}</p>`:""}<button class="add" type="button" data-id="esp-${i}">Agregar</button></div>`).join("")}`:""}
+  </div>`;
+  almSum();if(window.__draw)window.__draw();
+};
+const almGroups=()=>dia.grupos.filter(x=>x&&x.nombre&&Array.isArray(x.opciones)&&x.opciones.length);
+const almPick=()=>almGroups().map((x,gi)=>x.opciones[+(document.querySelector(`input[name="alm-${gi}"]:checked`)?.value||0)]);
+const almSum=()=>{const e=document.getElementById("almsum");if(e)e.textContent="Tu almuerzo: "+almPick().join(" · ")};
+document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;vista=b.dataset.v;drawDia()});
+document.getElementById("daily").addEventListener("change",almSum);
+const loadDia=async()=>{
+  if(hoy===0)return;
+  if(!CFG.SUPABASE_URL){diaErr=true;drawDia();return}
+  const t=setTimeout(()=>{if(!dia){diaErr=true;drawDia()}},10000);
+  try{
+    const r=await fetch(`${CFG.SUPABASE_URL}/rest/v1/menu_dia?id=eq.1&select=*`,{headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:`Bearer ${CFG.SUPABASE_ANON_KEY}`}});
+    if(!r.ok)throw new Error(r.status);
+    const row=(await r.json())[0];if(!row)throw new Error("vacío");
+    dia={activo:row.activo!==false,titulo:row.titulo||"",precio:+row.precio||0,incluye:row.incluye||"",nota:row.nota||"",grupos:Array.isArray(row.grupos)?row.grupos:[],especiales:Array.isArray(row.especiales)?row.especiales.filter(e=>e&&e.nombre):[]};
+    dia.especiales.forEach((e,i)=>all["esp-"+i]={id:"esp-"+i,n:e.nombre,p:+e.precio||0});
+    diaErr=false;
+  }catch(e){diaErr=true}
+  clearTimeout(t);drawDia();
+};
+
+const days=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const now=new Date(),dow=now.getDay(),mins=now.getHours()*60+now.getMinutes();
+document.getElementById("hours").innerHTML=[["Lunes a sábado","12:00 m – 2:00 pm",dow>=1&&dow<=6],["Domingos","12:00 m – 3:30 pm",dow===0],["Domicilios","12:00 m – 1:00 pm",false]].map(r=>`<div class="row${r[2]?" today":""}"><span>${r[0]}${r[2]?" (hoy)":""}</span><span>${r[1]}</span></div>`).join("");
+const closeAt=dow===0?15*60+30:14*60;
+const open=mins>=720&&mins<closeAt;
+const stat=document.getElementById("stat"),dot=document.getElementById("dot");
+if(open){stat.textContent=mins<780?"Abierto ahora · domicilios hasta la 1:00 pm":`Abierto ahora hasta las ${dow===0?"3:30":"2:00"} pm`}
+else{dot.classList.add("off");stat.textContent=mins<720?"Abrimos hoy a las 12:00 m":`Cerrado · ${days[(dow+1)%7].toLowerCase()} abrimos a las 12:00 m`}
+
+const URL_MENU=location.href.split("#")[0];
+let qrDone=false;
+const makeQR=()=>{
+  if(qrDone)return;
+  const box=document.getElementById("qbox");
+  if(typeof qrcode!=="function"){box.innerHTML="<p>No se pudo cargar el código QR. Revisa la conexión y recarga.</p>";return}
+  const q=qrcode(0,"M");q.addData(URL_MENU);q.make();
+  const n=q.getModuleCount(),m=4,px=12,S=(n+2*m)*px,c=document.createElement("canvas");
+  c.width=c.height=S;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,S,S);x.fillStyle="#1d120b";
+  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*px,(r+m)*px,px,px);
+  const img=new Image();img.alt="Código QR que abre el menú de La Fonda El Potrillo";img.src=c.toDataURL("image/png");
+  box.innerHTML="";box.appendChild(img);qrDone=true;
+};
+const route=()=>{const on=location.hash==="#qr";document.body.classList.toggle("qrmode",on);if(on){makeQR();scrollTo(0,0)}};
+addEventListener("hashchange",route);route();
+
+const WA="573026425058";
+let cart={};
+try{cart=JSON.parse(localStorage.getItem("potrillo-cart")||"{}")}catch(e){}
+let extra={};
+const hoyKey=new Date().toDateString();
+try{const x=JSON.parse(localStorage.getItem("potrillo-extra")||"{}");if(x.dia===hoyKey)extra=x.items||{}}catch(e){}
+Object.entries(extra).forEach(([k,v])=>{if(v&&v.n&&v.p>=0&&!all[k])all[k]={id:k,n:v.n,p:v.p}});
+Object.keys(cart).forEach(k=>{if(!all[k]||!(cart[k]>0))delete cart[k]});
+const save=()=>{const x={};Object.keys(cart).forEach(k=>{if(/^(alm|esp)-/.test(k))x[k]={n:all[k].n,p:all[k].p}});try{localStorage.setItem("potrillo-cart",JSON.stringify(cart));localStorage.setItem("potrillo-extra",JSON.stringify({dia:hoyKey,items:x}))}catch(e){}};
+const $=id=>document.getElementById(id);
+const total=()=>Object.entries(cart).reduce((a,[k,q])=>a+all[k].p*q,0);
+const count=()=>Object.values(cart).reduce((a,q)=>a+q,0);
+const draw=()=>{
+  const ks=Object.keys(cart);
+  $("lines").innerHTML=ks.length?ks.map(k=>`<div class="line"><span>${all[k].n}</span><span class="qty"><button type="button" data-d="-1" data-k="${k}" aria-label="Quitar uno de ${all[k].n}">−</button><b>${cart[k]}</b><button type="button" data-d="1" data-k="${k}" aria-label="Agregar uno de ${all[k].n}">+</button></span><span class="t">${fmt(all[k].p*cart[k])}</span></div>`).join(""):`<p class="empty">Aún no has agregado platos. Ve al <a href="#menu">menú</a> y toca Agregar.</p>`;
+  $("totrow").hidden=!ks.length;$("tot").textContent=fmt(total());
+  document.querySelectorAll(".add").forEach(b=>{const q=cart[b.dataset.id]||0;b.classList.toggle("in",q>0);b.textContent=q?`Agregado (${q}) · otro más`:"Agregar"});
+  const c=count(),bar=$("cartbar");bar.hidden=!c||location.hash==="#qr";bar.textContent=`Ver pedido · ${c} ${c===1?"plato":"platos"} · ${fmt(total())}`;
+  save();build();
+};
+$("cols").addEventListener("click",e=>{const b=e.target.closest(".add");if(!b||b.disabled)return;cart[b.dataset.id]=(cart[b.dataset.id]||0)+1;draw()});
+$("daily").addEventListener("click",e=>{
+  const a=e.target.closest(".add");if(a){cart[a.dataset.id]=(cart[a.dataset.id]||0)+1;draw();return}
+  if(!e.target.closest("#almadd")||!dia)return;const p=almPick(),k="alm-"+p.join("|");all[k]={id:k,n:`${dia.titulo||"Almuerzo del día"} (${p.join(", ")})`,p:dia.precio};cart[k]=(cart[k]||0)+1;draw();$("almadd").textContent=`Agregado (${cart[k]}) · agregar otro`;});
+$("lines").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k;cart[k]+=+b.dataset.d;if(cart[k]<=0)delete cart[k];draw()});
+$("clear").addEventListener("click",()=>{cart={};$("err").hidden=true;draw()});
+const mode=()=>document.querySelector('input[name="mode"]:checked').value;
+const syncMode=()=>{$("addrl").hidden=mode()!=="Domicilio"};
+document.querySelectorAll('input[name="mode"]').forEach(r=>r.addEventListener("change",syncMode));syncMode();
+const dmins=mins;
+$("dnote").textContent=(dmins>=720&&dmins<780)?"Domicilios abiertos ahora, hasta la 1:00 pm.":"Los domicilios son de 12:00 m a 1:00 pm. Puedes dejar tu pedido listo y enviarlo en ese horario.";
+const build=()=>{
+  const name=$("fn").value.trim(),addr=$("fa").value.trim(),notes=$("fx").value.trim(),m=mode();
+  let msg="";
+  if(!count())msg="Agrega al menos un plato del menú.";
+  else if(!name)msg="Escribe tu nombre.";
+  else if(m==="Domicilio"&&!addr)msg="Escribe la dirección y el barrio para el domicilio.";
+  const lines=Object.entries(cart).map(([k,q])=>`• ${q} x ${all[k].n} — ${fmt(all[k].p*q)}`);
+  const text=["Hola, quiero hacer un pedido en La Fonda El Potrillo:","",...lines,"",`Total platos: ${fmt(total())}`,`Tipo: ${m}`,`Nombre: ${name}`,...(m==="Domicilio"?[`Dirección: ${addr}`]:[]),...(notes?[`Notas: ${notes}`]:[])].join("\n");
+  $("send").href=`https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+  return msg;
+};
+$("of").addEventListener("input",build);$("of").addEventListener("change",build);
+$("of").addEventListener("submit",e=>e.preventDefault());
+$("send").addEventListener("click",e=>{const msg=build(),err=$("err");if(msg){e.preventDefault();err.textContent=msg;err.hidden=false}else err.hidden=true});
+addEventListener("hashchange",draw);
+draw();
+window.__draw=draw;
+drawDia();
+loadDia();
+}
+</script>
+</body>
+</html>

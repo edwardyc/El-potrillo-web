@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administrar menú · La Fonda El Potrillo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--wood:#2a1a10;--gold:#d9a441;--gold2:#f3cf7a;--paper:#f3efe6;--ink:#221710;--soft:#5d4d40;--ivy:#2f6b2c;--line:#d8cdb8;--red:#a3321c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif}
+h1,h2{font-family:Rye,Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+header{background:#1d120b;color:var(--gold2);border-bottom:2px solid var(--gold);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header h1{font-size:20px;margin-right:auto}
+header a,header button{color:#f6efe0;font-weight:700;font-size:15px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 120px}
+.card{background:#fff;border-radius:14px;padding:18px;box-shadow:0 0 0 2px var(--line);margin-top:16px}
+.card h2{font-size:22px;color:var(--wood);margin-bottom:6px}
+.hint{color:var(--soft);font-size:14px;margin:2px 0 8px}
+label{display:grid;gap:6px;font-weight:700;font-size:15px;margin-top:12px}
+input,textarea{font:16px Montserrat,sans-serif;min-height:46px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--ivy);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.switch{display:flex;align-items:center;gap:10px;font-weight:700;min-height:44px}
+.switch input{width:22px;height:22px;min-height:0;accent-color:var(--ivy)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:999px;font:700 15px Montserrat,sans-serif;border:2px solid var(--wood);background:transparent;color:var(--wood);cursor:pointer;text-decoration:none}
+.btn.g{background:var(--ivy);border-color:var(--ivy);color:#fff}
+.btn.x{border-color:var(--line);color:var(--red);min-height:40px;padding:0 14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.grp,.esp{border:1.5px dashed var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.grp .top,.esp .top{display:flex;gap:10px;align-items:end}
+.grp .top label,.esp .top label{flex:1;margin-top:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#1d120b;border-top:2px solid var(--gold);padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;color:#f6efe0}
+.bar .btn.g{min-width:180px}
+#msg{font-weight:700}
+.err{color:var(--red);font-weight:700}
+.login{max-width:420px;margin:40px auto}
+.logo{width:110px;height:110px;border-radius:50%;display:block;margin:0 auto 12px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>El Potrillo · Administrar</h1><a href="./" target="_blank" rel="noopener">Ver página</a><button class="btn x" id="out" type="button" hidden style="color:#f6efe0;border-color:#5d4d40">Salir</button></header>
+
+<main>
+  <section id="login" class="login card" hidden>
+    <img class="logo" src="logo.png" alt="Logo de La Fonda El Potrillo">
+    <h2>Iniciar sesión</h2>
+    <p class="hint">Solo para el administrador del restaurante.</p>
+    <form id="lf">
+      <label>Correo<input id="em" type="email" autocomplete="username" required></label>
+      <label>Clave<input id="pw" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="lerr" hidden></p>
+      <div class="btns"><button class="btn g" type="submit" id="lbtn">Entrar</button></div>
+    </form>
+  </section>
+
+  <section id="ed" hidden>
+    <p class="hint" id="upd"></p>
+    <div class="card">
+      <h2>Almuerzo de hoy</h2>
+      <label class="switch"><input type="checkbox" id="activo"> Mostrar el almuerzo del día en la página</label>
+      <div class="row">
+        <label>Nombre<input id="titulo" placeholder="Almuerzo del día"></label>
+        <label>Precio (pesos)<input id="precio" inputmode="numeric" placeholder="16000"></label>
+      </div>
+      <label>Incluye<input id="incluye" placeholder="Arroz, ensalada, tajadas y arepa santandereana"></label>
+      <label>Aviso (opcional)<input id="nota" placeholder="Ej: hoy hay mute santandereano"></label>
+    </div>
+
+    <div class="card">
+      <h2>Opciones para escoger</h2>
+      <p class="hint">Cada grupo es una pregunta para el cliente (sopa, proteína, principio, bebida). Escribe una opción por línea.</p>
+      <div id="grupos"></div>
+      <div class="btns"><button class="btn" type="button" id="addg">Agregar grupo</button><button class="btn" type="button" id="base">Usar grupos básicos</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Otros platos de hoy</h2>
+      <p class="hint">Platos sueltos con su propio precio (opcional).</p>
+      <div id="esps"></div>
+      <div class="btns"><button class="btn" type="button" id="adde">Agregar plato</button></div>
+    </div>
+  </section>
+  <p class="err" id="ferr" hidden></p>
+</main>
+
+<div class="bar" id="bar" hidden><span id="msg">Sin cambios</span><button class="btn g" type="button" id="save">Guardar menú</button></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const CFG=window.POTRILLO||{};
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const fail=t=>{$("ferr").textContent=t;$("ferr").hidden=false};
+if(!CFG.SUPABASE_URL||!window.supabase){fail("Falta configurar Supabase en config.js o no cargó la librería. Revisa la conexión.");}
+else{
+const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
+let ver=null,dirty=false;
+const mark=(d=true)=>{dirty=d;$("msg").textContent=d?"Hay cambios sin guardar":"Guardado";};
+const grpHTML=(g={nombre:"",opciones:[]})=>`<div class="grp"><div class="top"><label>Grupo<input class="gn" value="${esc(g.nombre)}" placeholder="Ej: Sopa"></label><button class="btn x" type="button" data-rm>Quitar</button></div><label>Opciones (una por línea)<textarea class="go" placeholder="Mute santandereano&#10;Consomé de pollo">${esc((g.opciones||[]).join("\n"))}</textarea></label></div>`;
+const espHTML=(e={nombre:"",detalle:"",precio:""})=>`<div class="esp"><div class="top"><label>Plato<input class="en" value="${esc(e.nombre)}" placeholder="Ej: Mojarra frita"></label><button class="btn x" type="button" data-rm>Quitar</button></div><div class="row"><label>Detalle<input class="ed" value="${esc(e.detalle)}" placeholder="Con patacones y ensalada"></label><label>Precio<input class="ep" inputmode="numeric" value="${esc(e.precio)}" placeholder="32000"></label></div></div>`;
+const num=v=>parseInt(String(v).replace(/[^\d]/g,""),10)||0;
+const fill=r=>{
+  $("activo").checked=r.activo!==false;$("titulo").value=r.titulo||"";$("precio").value=r.precio||"";$("incluye").value=r.incluye||"";$("nota").value=r.nota||"";
+  $("grupos").innerHTML=(r.grupos||[]).map(grpHTML).join("");
+  $("esps").innerHTML=(r.especiales||[]).map(espHTML).join("");
+  ver=r.actualizado;
+  $("upd").textContent=r.actualizado?"Última actualización: "+new Date(r.actualizado).toLocaleString("es-CO",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}):"";
+  mark(false);$("msg").textContent="Sin cambios";
+};
+const collect=()=>({
+  activo:$("activo").checked,titulo:$("titulo").value.trim(),precio:num($("precio").value),incluye:$("incluye").value.trim(),nota:$("nota").value.trim(),
+  grupos:[...document.querySelectorAll(".grp")].map(d=>({nombre:d.querySelector(".gn").value.trim(),opciones:d.querySelector(".go").value.split("\n").map(s=>s.trim()).filter(Boolean)})).filter(g=>g.nombre&&g.opciones.length),
+  especiales:[...document.querySelectorAll(".esp")].map(d=>({nombre:d.querySelector(".en").value.trim(),detalle:d.querySelector(".ed").value.trim(),precio:num(d.querySelector(".ep").value)})).filter(e=>e.nombre)
+});
+const load=async()=>{
+  const {data,error}=await sb.from("menu_dia").select("*").eq("id",1).maybeSingle();
+  if(error||!data){fail("No se pudo leer el menú. "+(error?error.message:"Falta crear la tabla (supabase/schema.sql)."));return}
+  fill(data);
+};
+const show=async()=>{
+  const {data:{session}}=await sb.auth.getSession();
+  $("login").hidden=!!session;$("ed").hidden=!session;$("bar").hidden=!session;$("out").hidden=!session;
+  if(session)load();
+};
+$("lf").addEventListener("submit",async e=>{
+  e.preventDefault();$("lerr").hidden=true;$("lbtn").disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  $("lbtn").disabled=false;
+  if(error){$("lerr").textContent="Correo o clave incorrectos.";$("lerr").hidden=false;return}
+  $("pw").value="";show();
+});
+$("out").addEventListener("click",async()=>{if(dirty&&!window.confirm("Hay cambios sin guardar. ¿Salir de todos modos?"))return;await sb.auth.signOut();show()});
+$("ed").addEventListener("input",()=>mark());
+$("ed").addEventListener("change",()=>mark());
+$("ed").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){b.closest(".grp,.esp").remove();mark()}});
+$("addg").addEventListener("click",()=>{$("grupos").insertAdjacentHTML("beforeend",grpHTML());$("grupos").lastElementChild.querySelector("input").focus();mark()});
+$("adde").addEventListener("click",()=>{$("esps").insertAdjacentHTML("beforeend",espHTML());$("esps").lastElementChild.querySelector("input").focus();mark()});
+$("base").addEventListener("click",()=>{const have=new Set([...document.querySelectorAll(".gn")].map(i=>i.value.trim().toLowerCase()));["Sopa","Proteína","Principio","Bebida"].filter(n=>!have.has(n.toLowerCase())).forEach(n=>$("grupos").insertAdjacentHTML("beforeend",grpHTML({nombre:n,opciones:[]})));mark()});
+$("save").addEventListener("click",async()=>{
+  const b=$("save");b.disabled=true;$("msg").textContent="Guardando…";$("ferr").hidden=true;
+  const {data,error}=await sb.from("menu_dia").update(collect()).eq("id",1).select().maybeSingle();
+  b.disabled=false;
+  if(error||!data){$("msg").textContent="No se guardó";fail("No se pudo guardar. "+(error?error.message:"Revisa que hayas iniciado sesión."));return}
+  fill(data);$("msg").textContent="Guardado. Ya se ve en la página.";
+});
+addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
+sb.auth.onAuthStateChange(()=>{});
+show();
+}
+}
+</script>
+</body>
+</html>
