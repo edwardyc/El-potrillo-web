@@ -131,6 +131,7 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
 .alm .sum{margin:18px 0 0;padding:12px 14px;border-radius:10px;background:var(--paper);font-weight:600}
 .alm .btns{margin-top:14px}
 .alm .btn.g:disabled{opacity:.5}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
 .esp{font-size:22px;color:var(--wood);margin:24px 0 4px}
 .sample{font-size:13px;color:var(--soft);text-align:center;margin-top:10px}
 .add:disabled{opacity:.45;cursor:not-allowed;background:transparent;color:var(--ivy)}
@@ -184,6 +185,7 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
         <li>Toca <b>Agregar</b> en los platos que quieras del menú.</li>
         <li>Ajusta las cantidades y escribe tus datos.</li>
         <li>Toca <b>Enviar por WhatsApp</b>: el pedido llega listo al 302 642 5058 y te confirmamos el valor del domicilio.</li>
+        <li>Domicilios solo a la <b>vereda Pajonal</b> y <b>Tejaditos</b>. El valor del domicilio depende del lugar.</li>
       </ol>
       <p id="dnote"></p>
     </div>
@@ -197,7 +199,14 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
           <label class="opt"><input type="radio" name="mode" value="Recoger en el local"> Recoger en el local</label>
         </div>
         <label>Nombre<input id="fn" autocomplete="name" required></label>
-        <label id="addrl">Dirección y barrio<input id="fa" autocomplete="street-address"></label>
+        <div id="addrl">
+          <div class="mode" role="radiogroup" aria-label="Lugar de entrega">
+            <label class="opt"><input type="radio" name="zona" value="Vereda Pajonal"> Vereda Pajonal</label>
+            <label class="opt"><input type="radio" name="zona" value="Tejaditos"> Tejaditos</label>
+          </div>
+          <label>Dirección o indicaciones<input id="fa" autocomplete="street-address" placeholder="Ej: finca, casa o punto de referencia"></label>
+          <p class="hint">El domicilio se cobra según el lugar; te confirmamos el valor por WhatsApp.</p>
+        </div>
         <label>Notas (opcional)<textarea id="fx" placeholder="Ej: sin ensalada, término de la carne, con qué pagas…"></textarea></label>
         <p class="err" id="err" hidden></p>
         <div class="btns"><a class="btn g" id="send" href="https://wa.me/573026425058" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn o" type="button" id="clear">Vaciar</button></div>
@@ -209,7 +218,7 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
 <section class="band contact" id="contacto">
   <div class="wrap">
     <div><h3>Celular</h3><p class="big">302 642 5058</p><p><a href="tel:+573026425058">Llamar</a></p></div>
-    <div><h3>Horario</h3><p>Lunes a sábado: 12:00 m – 2:00 pm</p><p>Domingos: 12:00 m – 3:30 pm</p><p>Domicilios: 12:00 m – 1:00 pm</p></div>
+    <div><h3>Horario</h3><p>Lunes a sábado: 12:00 m – 2:00 pm</p><p>Domingos: 12:00 m – 3:30 pm</p><p>Domicilios: 12:00 m – 2:00 pm</p></div>
     <div><h3>Visítanos</h3><p>Restaurante y bar con comida santandereana para almorzar en familia.</p></div>
   </div>
 </section>
@@ -224,7 +233,7 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
       <h2>Escanea y mira nuestro menú</h2>
       <div class="qbox" id="qbox"><p>Cargando código QR…</p></div>
       <p class="ph">302 642 5058</p>
-      <small>Lunes a sábado 12:00 m – 2:00 pm<br>Domingos 12:00 m – 3:30 pm · Domicilios 12:00 m – 1:00 pm</small>
+      <small>Lunes a sábado 12:00 m – 2:00 pm<br>Domingos 12:00 m – 3:30 pm · Domicilios 12:00 m – 2:00 pm</small>
     </div>
     <p class="qhelp">Para imprimir: toma una captura de esta tarjeta, o mantén presionado el código y guárdalo como imagen. <a href="#inicio">Volver a la página</a></p>
   </div>
@@ -330,11 +339,11 @@ const loadDia=async()=>{
 
 const days=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const now=new Date(),dow=now.getDay(),mins=now.getHours()*60+now.getMinutes();
-document.getElementById("hours").innerHTML=[["Lunes a sábado","12:00 m – 2:00 pm",dow>=1&&dow<=6],["Domingos","12:00 m – 3:30 pm",dow===0],["Domicilios","12:00 m – 1:00 pm",false]].map(r=>`<div class="row${r[2]?" today":""}"><span>${r[0]}${r[2]?" (hoy)":""}</span><span>${r[1]}</span></div>`).join("");
+document.getElementById("hours").innerHTML=[["Lunes a sábado","12:00 m – 2:00 pm",dow>=1&&dow<=6],["Domingos","12:00 m – 3:30 pm",dow===0],["Domicilios","12:00 m – 2:00 pm",false]].map(r=>`<div class="row${r[2]?" today":""}"><span>${r[0]}${r[2]?" (hoy)":""}</span><span>${r[1]}</span></div>`).join("");
 const closeAt=dow===0?15*60+30:14*60;
 const open=mins>=720&&mins<closeAt;
 const stat=document.getElementById("stat"),dot=document.getElementById("dot");
-if(open){stat.textContent=mins<780?"Abierto ahora · domicilios hasta la 1:00 pm":`Abierto ahora hasta las ${dow===0?"3:30":"2:00"} pm`}
+if(open){stat.textContent=mins<840?"Abierto ahora · domicilios hasta las 2:00 pm":`Abierto ahora hasta las ${dow===0?"3:30":"2:00"} pm`}
 else{dot.classList.add("off");stat.textContent=mins<720?"Abrimos hoy a las 12:00 m":`Cerrado · ${days[(dow+1)%7].toLowerCase()} abrimos a las 12:00 m`}
 
 const URL_MENU=location.href.split("#")[0];
@@ -383,15 +392,16 @@ const mode=()=>document.querySelector('input[name="mode"]:checked').value;
 const syncMode=()=>{$("addrl").hidden=mode()!=="Domicilio"};
 document.querySelectorAll('input[name="mode"]').forEach(r=>r.addEventListener("change",syncMode));syncMode();
 const dmins=mins;
-$("dnote").textContent=(dmins>=720&&dmins<780)?"Domicilios abiertos ahora, hasta la 1:00 pm.":"Los domicilios son de 12:00 m a 1:00 pm. Puedes dejar tu pedido listo y enviarlo en ese horario.";
+$("dnote").textContent=(dmins>=720&&dmins<840)?"Domicilios abiertos ahora, hasta las 2:00 pm.":"Los domicilios son de 12:00 m a 2:00 pm. Puedes dejar tu pedido listo y enviarlo en ese horario.";
 const build=()=>{
-  const name=$("fn").value.trim(),addr=$("fa").value.trim(),notes=$("fx").value.trim(),m=mode();
+  const zona=document.querySelector('input[name="zona"]:checked')?.value||"",name=$("fn").value.trim(),addr=$("fa").value.trim(),notes=$("fx").value.trim(),m=mode();
   let msg="";
   if(!count())msg="Agrega al menos un plato del menú.";
   else if(!name)msg="Escribe tu nombre.";
-  else if(m==="Domicilio"&&!addr)msg="Escribe la dirección y el barrio para el domicilio.";
+  else if(m==="Domicilio"&&!zona)msg="Escoge el lugar de entrega: vereda Pajonal o Tejaditos.";
+  else if(m==="Domicilio"&&!addr)msg="Escribe la dirección o indicaciones para el domicilio.";
   const lines=Object.entries(cart).map(([k,q])=>`• ${q} x ${all[k].n} — ${fmt(all[k].p*q)}`);
-  const text=["Hola, quiero hacer un pedido en La Fonda El Potrillo:","",...lines,"",`Total platos: ${fmt(total())}`,`Tipo: ${m}`,`Nombre: ${name}`,...(m==="Domicilio"?[`Dirección: ${addr}`]:[]),...(notes?[`Notas: ${notes}`]:[])].join("\n");
+  const text=["Hola, quiero hacer un pedido en La Fonda El Potrillo:","",...lines,"",`Total platos: ${fmt(total())}`,`Tipo: ${m}`,`Nombre: ${name}`,...(m==="Domicilio"?[`Lugar: ${zona}`,`Dirección: ${addr}`,"Valor del domicilio: por confirmar"]:[]),...(notes?[`Notas: ${notes}`]:[])].join("\n");
   $("send").href=`https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
   return msg;
 };
