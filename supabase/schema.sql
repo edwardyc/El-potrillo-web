@@ -17,6 +17,10 @@ insert into public.menu_dia (id) values (1) on conflict (id) do nothing;
 
 alter table public.menu_dia enable row level security;
 
+-- Permisos de tabla (los proyectos nuevos de Supabase no los dan solos).
+grant select on public.menu_dia to anon, authenticated;
+grant update on public.menu_dia to authenticated;
+
 -- Cualquiera (clientes sin cuenta) puede leer el menú.
 drop policy if exists "menu publico" on public.menu_dia;
 create policy "menu publico" on public.menu_dia
