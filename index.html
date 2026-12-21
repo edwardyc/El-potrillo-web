@@ -318,7 +318,7 @@ const loadDia=async()=>{
   if(!CFG.SUPABASE_URL){diaErr=true;drawDia();return}
   const t=setTimeout(()=>{if(!dia){diaErr=true;drawDia()}},10000);
   try{
-    const r=await fetch(`${CFG.SUPABASE_URL}/rest/v1/menu_dia?id=eq.1&select=*`,{headers:{apikey:CFG.SUPABASE_ANON_KEY,Authorization:`Bearer ${CFG.SUPABASE_ANON_KEY}`}});
+    const r=await fetch(`${CFG.SUPABASE_URL}/rest/v1/menu_dia?id=eq.1&select=*`,{headers:{apikey:CFG.SUPABASE_ANON_KEY}});
     if(!r.ok)throw new Error(r.status);
     const row=(await r.json())[0];if(!row)throw new Error("vacío");
     dia={activo:row.activo!==false,titulo:row.titulo||"",precio:+row.precio||0,incluye:row.incluye||"",nota:row.nota||"",grupos:Array.isArray(row.grupos)?row.grupos:[],especiales:Array.isArray(row.especiales)?row.especiales.filter(e=>e&&e.nombre):[]};
