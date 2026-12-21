@@ -10,8 +10,12 @@ create table if not exists public.menu_dia (
   nota text not null default '',
   grupos jsonb not null default '[]'::jsonb,      -- [{"nombre":"Sopa","opciones":["Mute","Consomé"]}, ...]
   especiales jsonb not null default '[]'::jsonb,  -- [{"nombre":"Mojarra frita","detalle":"...","precio":32000}, ...]
+  carta jsonb not null default '[]'::jsonb,       -- carta del domingo: [{"s":"Platos","items":[{"id":"..","n":"..","d":"..","p":32000}]}]
   actualizado timestamptz not null default now()
 );
+
+-- Para proyectos creados antes de agregar la carta:
+alter table public.menu_dia add column if not exists carta jsonb not null default '[]'::jsonb;
 
 insert into public.menu_dia (id) values (1) on conflict (id) do nothing;
 

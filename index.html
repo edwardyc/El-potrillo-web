@@ -240,6 +240,7 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
 </section>
 
 <script src="config.js"></script>
+<script src="carta-base.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -260,37 +261,21 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
 
 <script>
 {
-const menu=[
- {s:"Entradas",items:[
-  {id:"chorizo",n:"Chorizo acaramelado",d:"Chorizo artesanal de cerdo acompañado de yuca al vapor.",p:12000},
-  {id:"chicharron",n:"Chicharrones fritos",d:"Chicharrones fritos de cerdo acompañados de yuca al vapor.",p:20000}]},
- {s:"Platos",items:[
-  {id:"churrasquito",n:"Churrasquito",d:"Chatas de res (250 a 300 gr), arepa santandereana, papa a la francesa y ensalada de la casa.",p:32000},
-  {id:"semioreada",n:"Semi oreada",d:"300 gr de carne santandereana, papa a la francesa y ensalada de la casa.",p:32000},
-  {id:"pechuga",n:"Pechuga",d:"300 gr de pechuga a la plancha, arepa santandereana, papa a la francesa y ensalada de la casa.",p:32000},
-  {id:"mojarra",n:"Mojarra frita",d:"500 gr de mojarra, arroz al pimentón, patacones y ensalada de la casa.",p:32000},
-  {id:"sobrebarriga",n:"Sobrebarriga",d:"300 gr de sobrebarriga, yuca al vapor, arepa santandereana y ensalada de la casa.",p:32000},
-  {id:"costillas",n:"Costillas BBQ",d:"300 gr de costillitas, papa a la francesa, arepa santandereana y ensalada de la casa.",p:32000},
-  {id:"cabro",n:"Cabro con pepitoria",d:"Arroz con pepitoria, cabro asado, yuca al vapor y arepa santandereana.",p:35000},
-  {id:"hawaiana",n:"Pechuga hawaiana",d:"",p:35000}]},
- {s:"Picadas",items:[
-  {id:"picada50",n:"Picada de $50.000",d:"Carne oreada, sobrebarriga, pollo, rellena, chorizo, papa amarilla, yuca y arepa santandereana.",p:50000},
-  {id:"picada70",n:"Picada de $70.000",d:"Los mismos ingredientes en la presentación de $70.000.",p:70000}]},
- {s:"Sopas",items:[
-  {id:"sopa",n:"Sopa pequeña",d:"",p:8000},
-  {id:"sancocho",n:"Sancocho de gallina",d:"Presa de gallina, sopa, arroz y yuca al vapor.",p:22000},
-  {id:"ajiaco",n:"Ajiaco con gallina",d:"",p:22000},
-  {id:"mute",n:"Mute santandereano",d:"Sopa de mute, arroz al pimentón y yuca al vapor.",p:20000}]},
- {s:"Menú infantil",items:[
-  {id:"infantil",n:"Menú infantil",d:"Pechuga, papa a la francesa, jugo de caja y Bon Bon Bum.",p:17000}]}
-];
-const all={};menu.forEach(g=>g.items.forEach(i=>all[i.id]=i));
-const fmt=n=>"$"+n.toLocaleString("es-CO");
-const left=["Entradas","Platos"];
-const slug=t=>t.toLowerCase().normalize("NFD").replace(/[^a-z]+/g,"-");
-document.getElementById("jump").innerHTML=menu.map(g=>`<a href="#${slug(g.s)}">${g.s}</a>`).join("");
-const sec=g=>`<div class="sec" id="${slug(g.s)}"><div class="plaque">${g.s}</div>${g.items.map(i=>`<div class="item"><h3>${i.n}</h3><span class="price">${fmt(i.p)}</span>${i.d?`<p>${i.d}</p>`:""}<button class="add" type="button" data-id="${i.id}">Agregar</button></div>`).join("")}</div>`;
-document.getElementById("cols").innerHTML=`<div>${menu.filter(g=>left.includes(g.s)).map(sec).join("")}</div><div>${menu.filter(g=>!left.includes(g.s)).map(sec).join("")}</div>`;
+let menu=Array.isArray(window.CARTA_BASE)?window.CARTA_BASE:[];
+const all={};
+const fmt=n=>"$"+(+n||0).toLocaleString("es-CO");
+const eh=t=>String(t??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const slug=t=>"c-"+String(t).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
+const sec=g=>`<div class="sec" id="${slug(g.s)}"><div class="plaque">${eh(g.s)}</div>${g.items.map(i=>`<div class="item"><h3>${eh(i.n)}</h3><span class="price">${fmt(i.p)}</span>${i.d?`<p>${eh(i.d)}</p>`:""}<button class="add" type="button" data-id="${eh(i.id)}">Agregar</button></div>`).join("")}</div>`;
+const renderCarta=()=>{
+  menu.forEach(g=>g.items.forEach(i=>all[i.id]=i));
+  document.getElementById("jump").innerHTML=menu.map(g=>`<a href="#${slug(g.s)}">${eh(g.s)}</a>`).join("");
+  const tot=menu.reduce((a,g)=>a+g.items.length+2,0);let acc=0,L=[],R=[];
+  menu.forEach(g=>{(acc<tot/2?L:R).push(g);acc+=g.items.length+2});
+  document.getElementById("cols").innerHTML=`<div>${L.map(sec).join("")}</div><div>${R.map(sec).join("")}</div>`;
+};
+const normCarta=c=>c.filter(g=>g&&g.s&&Array.isArray(g.items)).map(g=>({s:String(g.s),items:g.items.filter(i=>i&&i.n).map(i=>({id:String(i.id||slug(i.n)),n:String(i.n),d:String(i.d||""),p:+i.p||0}))})).filter(g=>g.items.length);
+renderCarta();
 const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
 const hoy=new Date().getDay();
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -323,7 +308,6 @@ const almSum=()=>{const e=document.getElementById("almsum");if(e)e.textContent="
 document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;vista=b.dataset.v;drawDia()});
 document.getElementById("daily").addEventListener("change",almSum);
 const loadDia=async()=>{
-  if(hoy===0)return;
   if(!CFG.SUPABASE_URL){diaErr=true;drawDia();return}
   const t=setTimeout(()=>{if(!dia){diaErr=true;drawDia()}},10000);
   try{
@@ -332,6 +316,7 @@ const loadDia=async()=>{
     const row=(await r.json())[0];if(!row)throw new Error("vacío");
     dia={activo:row.activo!==false,titulo:row.titulo||"",precio:+row.precio||0,incluye:row.incluye||"",nota:row.nota||"",grupos:Array.isArray(row.grupos)?row.grupos:[],especiales:Array.isArray(row.especiales)?row.especiales.filter(e=>e&&e.nombre):[]};
     dia.especiales.forEach((e,i)=>all["esp-"+i]={id:"esp-"+i,n:e.nombre,p:+e.precio||0});
+    if(Array.isArray(row.carta)){const c=normCarta(row.carta);if(c.length){menu=c;renderCarta();if(window.__draw)window.__draw()}}
     diaErr=false;
   }catch(e){diaErr=true}
   clearTimeout(t);drawDia();
@@ -370,7 +355,7 @@ const hoyKey=new Date().toDateString();
 try{const x=JSON.parse(localStorage.getItem("potrillo-extra")||"{}");if(x.dia===hoyKey)extra=x.items||{}}catch(e){}
 Object.entries(extra).forEach(([k,v])=>{if(v&&v.n&&v.p>=0&&!all[k])all[k]={id:k,n:v.n,p:v.p}});
 Object.keys(cart).forEach(k=>{if(!all[k]||!(cart[k]>0))delete cart[k]});
-const save=()=>{const x={};Object.keys(cart).forEach(k=>{if(/^(alm|esp)-/.test(k))x[k]={n:all[k].n,p:all[k].p}});try{localStorage.setItem("potrillo-cart",JSON.stringify(cart));localStorage.setItem("potrillo-extra",JSON.stringify({dia:hoyKey,items:x}))}catch(e){}};
+const save=()=>{const x={};Object.keys(cart).forEach(k=>{x[k]={n:all[k].n,p:all[k].p}});try{localStorage.setItem("potrillo-cart",JSON.stringify(cart));localStorage.setItem("potrillo-extra",JSON.stringify({dia:hoyKey,items:x}))}catch(e){}};
 const $=id=>document.getElementById(id);
 const total=()=>Object.entries(cart).reduce((a,[k,q])=>a+all[k].p*q,0);
 const count=()=>Object.values(cart).reduce((a,q)=>a+q,0);

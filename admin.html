@@ -32,6 +32,11 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .btn.x{border-color:var(--line);color:var(--red);min-height:40px;padding:0 14px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sec{border:2px solid var(--line);border-radius:12px;padding:12px;margin-top:14px;background:var(--paper)}
+.sec .it{background:#fff;border:1.5px dashed var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.sec .it .top{display:flex;gap:10px;align-items:end}
+.sec .it .top label,.sec>.top label{flex:1;margin-top:0}
+.sec>.top{display:flex;gap:10px;align-items:end}
 .grp,.esp{border:1.5px dashed var(--line);border-radius:12px;padding:12px;margin-top:12px}
 .grp .top,.esp .top{display:flex;gap:10px;align-items:end}
 .grp .top label,.esp .top label{flex:1;margin-top:0}
@@ -86,6 +91,13 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
       <div id="esps"></div>
       <div class="btns"><button class="btn" type="button" id="adde">Agregar plato</button></div>
     </div>
+
+    <div class="card">
+      <h2>Carta del domingo</h2>
+      <p class="hint">Secciones y platos de la carta, con sus precios. Los cambios se ven en la página al guardar.</p>
+      <div id="carta"></div>
+      <div class="btns"><button class="btn" type="button" id="adds">Agregar sección</button></div>
+    </div>
   </section>
   <p class="err" id="ferr" hidden></p>
 </main>
@@ -93,6 +105,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 <div class="bar" id="bar" hidden><span id="msg">Sin cambios</span><button class="btn g" type="button" id="save">Guardar menú</button></div>
 
 <script src="config.js"></script>
+<script src="carta-base.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
@@ -107,11 +120,16 @@ let ver=null,dirty=false;
 const mark=(d=true)=>{dirty=d;$("msg").textContent=d?"Hay cambios sin guardar":"Guardado";};
 const grpHTML=(g={nombre:"",opciones:[]})=>`<div class="grp"><div class="top"><label>Grupo<input class="gn" value="${esc(g.nombre)}" placeholder="Ej: Sopa"></label><button class="btn x" type="button" data-rm>Quitar</button></div><label>Opciones (una por línea)<textarea class="go" placeholder="Mute santandereano&#10;Consomé de pollo">${esc((g.opciones||[]).join("\n"))}</textarea></label></div>`;
 const espHTML=(e={nombre:"",detalle:"",precio:""})=>`<div class="esp"><div class="top"><label>Plato<input class="en" value="${esc(e.nombre)}" placeholder="Ej: Mojarra frita"></label><button class="btn x" type="button" data-rm>Quitar</button></div><div class="row"><label>Detalle<input class="ed" value="${esc(e.detalle)}" placeholder="Con patacones y ensalada"></label><label>Precio<input class="ep" inputmode="numeric" value="${esc(e.precio)}" placeholder="32000"></label></div></div>`;
+const itHTML=(i={n:"",d:"",p:""})=>`<div class="it" data-id="${esc(i.id||"")}"><div class="top"><label>Plato<input class="cn" value="${esc(i.n)}" placeholder="Ej: Churrasquito"></label><button class="btn x" type="button" data-rmi>Quitar</button></div><div class="row"><label>Detalle<input class="cd" value="${esc(i.d)}"></label><label>Precio<input class="cp" inputmode="numeric" value="${esc(i.p)}" placeholder="32000"></label></div></div>`;
+const secHTML=(g={s:"",items:[]})=>`<div class="sec"><div class="top"><label>Sección<input class="cs" value="${esc(g.s)}" placeholder="Ej: Platos"></label><button class="btn x" type="button" data-rms>Quitar sección</button></div><div class="its">${(g.items||[]).map(itHTML).join("")}</div><div class="btns"><button class="btn" type="button" data-addi>Agregar plato a esta sección</button></div></div>`;
+const slugId=t=>String(t).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"plato";
 const num=v=>parseInt(String(v).replace(/[^\d]/g,""),10)||0;
 const fill=r=>{
   $("activo").checked=r.activo!==false;$("titulo").value=r.titulo||"";$("precio").value=r.precio||"";$("incluye").value=r.incluye||"";$("nota").value=r.nota||"";
   $("grupos").innerHTML=(r.grupos||[]).map(grpHTML).join("");
   $("esps").innerHTML=(r.especiales||[]).map(espHTML).join("");
+  const c=Array.isArray(r.carta)&&r.carta.length?r.carta:(window.CARTA_BASE||[]);
+  $("carta").innerHTML=c.map(secHTML).join("");
   ver=r.actualizado;
   $("upd").textContent=r.actualizado?"Última actualización: "+new Date(r.actualizado).toLocaleString("es-CO",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"}):"";
   mark(false);$("msg").textContent="Sin cambios";
@@ -119,6 +137,7 @@ const fill=r=>{
 const collect=()=>({
   activo:$("activo").checked,titulo:$("titulo").value.trim(),precio:num($("precio").value),incluye:$("incluye").value.trim(),nota:$("nota").value.trim(),
   grupos:[...document.querySelectorAll(".grp")].map(d=>({nombre:d.querySelector(".gn").value.trim(),opciones:d.querySelector(".go").value.split("\n").map(s=>s.trim()).filter(Boolean)})).filter(g=>g.nombre&&g.opciones.length),
+  carta:(()=>{const used=new Set();return [...document.querySelectorAll("#carta .sec")].map(d=>({s:d.querySelector(".cs").value.trim(),items:[...d.querySelectorAll(".it")].map(x=>{const n=x.querySelector(".cn").value.trim();let id=x.dataset.id||slugId(n),k=id,j=2;while(used.has(k))k=id+"-"+j++;used.add(k);return {id:k,n,d:x.querySelector(".cd").value.trim(),p:num(x.querySelector(".cp").value)}}).filter(i=>i.n)})).filter(g=>g.s&&g.items.length)})(),
   especiales:[...document.querySelectorAll(".esp")].map(d=>({nombre:d.querySelector(".en").value.trim(),detalle:d.querySelector(".ed").value.trim(),precio:num(d.querySelector(".ep").value)})).filter(e=>e.nombre)
 });
 const load=async()=>{
@@ -141,7 +160,13 @@ $("lf").addEventListener("submit",async e=>{
 $("out").addEventListener("click",async()=>{if(dirty&&!window.confirm("Hay cambios sin guardar. ¿Salir de todos modos?"))return;await sb.auth.signOut();show()});
 $("ed").addEventListener("input",()=>mark());
 $("ed").addEventListener("change",()=>mark());
-$("ed").addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){b.closest(".grp,.esp").remove();mark()}});
+$("ed").addEventListener("click",e=>{
+  const b=e.target.closest("[data-rm]");if(b){b.closest(".grp,.esp").remove();mark();return}
+  const bi=e.target.closest("[data-rmi]");if(bi){bi.closest(".it").remove();mark();return}
+  const bs=e.target.closest("[data-rms]");if(bs){const sc=bs.closest(".sec");const n=sc.querySelectorAll(".it").length;if(n&&!window.confirm(`¿Quitar la sección con sus ${n} platos?`))return;sc.remove();mark();return}
+  const ai=e.target.closest("[data-addi]");if(ai){const its=ai.closest(".sec").querySelector(".its");its.insertAdjacentHTML("beforeend",itHTML());its.lastElementChild.querySelector("input").focus();mark()}
+});
+$("adds").addEventListener("click",()=>{$("carta").insertAdjacentHTML("beforeend",secHTML());$("carta").lastElementChild.querySelector("input").focus();mark()});
 $("addg").addEventListener("click",()=>{$("grupos").insertAdjacentHTML("beforeend",grpHTML());$("grupos").lastElementChild.querySelector("input").focus();mark()});
 $("adde").addEventListener("click",()=>{$("esps").insertAdjacentHTML("beforeend",espHTML());$("esps").lastElementChild.querySelector("input").focus();mark()});
 $("base").addEventListener("click",()=>{const have=new Set([...document.querySelectorAll(".gn")].map(i=>i.value.trim().toLowerCase()));["Sopa","Proteína","Principio","Bebida"].filter(n=>!have.has(n.toLowerCase())).forEach(n=>$("grupos").insertAdjacentHTML("beforeend",grpHTML({nombre:n,opciones:[]})));mark()});
@@ -149,7 +174,7 @@ $("save").addEventListener("click",async()=>{
   const b=$("save");b.disabled=true;$("msg").textContent="Guardando…";$("ferr").hidden=true;
   const {data,error}=await sb.from("menu_dia").update(collect()).eq("id",1).select().maybeSingle();
   b.disabled=false;
-  if(error||!data){$("msg").textContent="No se guardó";fail("No se pudo guardar. "+(error?error.message:"Revisa que hayas iniciado sesión."));return}
+  if(error||!data){$("msg").textContent="No se guardó";fail("No se pudo guardar. "+(error?(/carta/.test(error.message)?"Falta agregar la columna de la carta en Supabase (ver README).":error.message):"Revisa que hayas iniciado sesión."));return}
   fill(data);$("msg").textContent="Guardado. Ya se ve en la página.";
 });
 addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
