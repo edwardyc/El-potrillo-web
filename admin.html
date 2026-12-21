@@ -135,7 +135,7 @@ $("lf").addEventListener("submit",async e=>{
   e.preventDefault();$("lerr").hidden=true;$("lbtn").disabled=true;
   const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
   $("lbtn").disabled=false;
-  if(error){$("lerr").textContent="Correo o clave incorrectos.";$("lerr").hidden=false;return}
+  if(error){const m=String(error.message||"");$("lerr").textContent=/not confirmed/i.test(m)?"Ese correo aún no está confirmado. En Supabase → Authentication → Users, confírmalo o créalo de nuevo con Auto Confirm User.":/invalid login/i.test(m)?"Correo o clave incorrectos.":"No se pudo entrar: "+m;$("lerr").hidden=false;return}
   $("pw").value="";show();
 });
 $("out").addEventListener("click",async()=>{if(dirty&&!window.confirm("Hay cambios sin guardar. ¿Salir de todos modos?"))return;await sb.auth.signOut();show()});
