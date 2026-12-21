@@ -286,19 +286,20 @@ const drawDia=()=>{
   const carta=vista==="carta";
   document.getElementById("carta").hidden=!carta;
   document.getElementById("daily").hidden=carta;
-  document.getElementById("mdesc").textContent=carta?(hoy===0?"Carta de domingo: cocina santandereana de la casa.":"La carta completa se sirve y se pide los domingos."):"Arma tu almuerzo escogiendo una opción de cada grupo.";
+  document.getElementById("mdesc").textContent=carta?(hoy===0?"Carta de domingo: cocina santandereana de la casa.":"La carta completa se sirve y se pide los domingos."):(dia&&almGroups().length?"Arma tu almuerzo escogiendo una opción de cada grupo.":"Lo que hay hoy en la cocina.");
   document.querySelectorAll("#cols .add").forEach(b=>{b.disabled=hoy!==0;b.title=hoy!==0?"La carta se pide los domingos":""});
   if(carta)return;
   const box=document.getElementById("daily");
   if(!dia){box.innerHTML=`<div class="alm"><p class="inc">${diaErr?`No pudimos cargar el menú de hoy. Pregúntalo por WhatsApp al 302 642 5058.`:"Cargando el menú de hoy…"}</p></div>`;return}
-  if(!dia.activo||(!almGroups().length&&!dia.especiales.length)){box.innerHTML=`<div class="alm"><h3>Hoy no hay almuerzo del día publicado</h3><p class="inc">${esc(dia.nota)||"Escríbenos por WhatsApp al 302 642 5058 y te contamos qué hay."}</p></div>`;return}
+  const hasAlm=almGroups().length||dia.incluye||dia.precio;
+  if(!dia.activo||(!hasAlm&&!dia.especiales.length)){box.innerHTML=`<div class="alm"><h3>Hoy no hay almuerzo del día publicado</h3><p class="inc">${esc(dia.nota)||"Escríbenos por WhatsApp al 302 642 5058 y te contamos qué hay."}</p></div>`;return}
   const g=almGroups();
-  box.innerHTML=`<div class="alm">${g.length?`<div class="top"><h3>${esc(dia.titulo)||"Almuerzo del día"}</h3>${dia.precio?`<span class="price">${fmt(dia.precio)}</span>`:""}</div>
+  box.innerHTML=`<div class="alm">${hasAlm?`<div class="top"><h3>${esc(dia.titulo)||"Almuerzo del día"}</h3>${dia.precio?`<span class="price">${fmt(dia.precio)}</span>`:""}</div>
   ${dia.incluye?`<p class="inc">Incluye: ${esc(dia.incluye)}</p>`:""}${dia.nota?`<p class="inc"><b>${esc(dia.nota)}</b></p>`:""}
   ${g.map((x,gi)=>`<fieldset><legend>${esc(x.nombre)}</legend><div class="opts">${x.opciones.map((o,i)=>`<label class="opt"><input type="radio" name="alm-${gi}" value="${i}"${i?"":" checked"}> ${esc(o)}</label>`).join("")}</div></fieldset>`).join("")}
-  <p class="sum" id="almsum"></p>
+  ${g.length?`<p class="sum" id="almsum"></p>`:""}
   <div class="btns"><button class="btn g" type="button" id="almadd">Agregar almuerzo al pedido</button></div>`:""}
-  ${dia.especiales.length?`<h3 class="esp">${g.length?"También hoy":"Platos de hoy"}</h3>${dia.especiales.map((e,i)=>`<div class="item"><h3>${esc(e.nombre)}</h3><span class="price">${fmt(+e.precio||0)}</span>${e.detalle?`<p>${esc(e.detalle)}</p>`:""}<button class="add" type="button" data-id="esp-${i}">Agregar</button></div>`).join("")}`:""}
+  ${dia.especiales.length?`<h3 class="esp">${hasAlm?"También hoy":"Platos de hoy"}</h3>${dia.especiales.map((e,i)=>`<div class="item"><h3>${esc(e.nombre)}</h3><span class="price">${fmt(+e.precio||0)}</span>${e.detalle?`<p>${esc(e.detalle)}</p>`:""}<button class="add" type="button" data-id="esp-${i}">Agregar</button></div>`).join("")}`:""}
   </div>`;
   almSum();if(window.__draw)window.__draw();
 };
@@ -370,7 +371,7 @@ const draw=()=>{
 $("cols").addEventListener("click",e=>{const b=e.target.closest(".add");if(!b||b.disabled)return;cart[b.dataset.id]=(cart[b.dataset.id]||0)+1;draw()});
 $("daily").addEventListener("click",e=>{
   const a=e.target.closest(".add");if(a){cart[a.dataset.id]=(cart[a.dataset.id]||0)+1;draw();return}
-  if(!e.target.closest("#almadd")||!dia)return;const p=almPick(),k="alm-"+p.join("|");all[k]={id:k,n:`${dia.titulo||"Almuerzo del día"} (${p.join(", ")})`,p:dia.precio};cart[k]=(cart[k]||0)+1;draw();$("almadd").textContent=`Agregado (${cart[k]}) · agregar otro`;});
+  if(!e.target.closest("#almadd")||!dia)return;const p=almPick(),k="alm-"+(p.join("|")||"base");all[k]={id:k,n:(dia.titulo||"Almuerzo del día")+(p.length?` (${p.join(", ")})`:""),p:dia.precio};cart[k]=(cart[k]||0)+1;draw();$("almadd").textContent=`Agregado (${cart[k]}) · agregar otro`;});
 $("lines").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k;cart[k]+=+b.dataset.d;if(cart[k]<=0)delete cart[k];draw()});
 $("clear").addEventListener("click",()=>{cart={};$("err").hidden=true;draw()});
 const mode=()=>document.querySelector('input[name="mode"]:checked').value;

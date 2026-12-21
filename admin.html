@@ -171,6 +171,7 @@ $("addg").addEventListener("click",()=>{$("grupos").insertAdjacentHTML("beforeen
 $("adde").addEventListener("click",()=>{$("esps").insertAdjacentHTML("beforeend",espHTML());$("esps").lastElementChild.querySelector("input").focus();mark()});
 $("base").addEventListener("click",()=>{const have=new Set([...document.querySelectorAll(".gn")].map(i=>i.value.trim().toLowerCase()));["Sopa","Proteína","Principio","Bebida"].filter(n=>!have.has(n.toLowerCase())).forEach(n=>$("grupos").insertAdjacentHTML("beforeend",grpHTML({nombre:n,opciones:[]})));mark()});
 $("save").addEventListener("click",async()=>{
+  if($("activo").checked&&!num($("precio").value)&&!window.confirm("El almuerzo no tiene precio. ¿Guardar así?"))return;
   const b=$("save");b.disabled=true;$("msg").textContent="Guardando…";$("ferr").hidden=true;
   const {data,error}=await sb.from("menu_dia").update(collect()).eq("id",1).select().maybeSingle();
   b.disabled=false;
