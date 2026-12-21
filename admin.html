@@ -148,7 +148,7 @@ const slugId=t=>String(t).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"
 const num=v=>parseInt(String(v).replace(/[^\d]/g,""),10)||0;
 let touched=false;
 const cutoff=()=>{const n=new Date(),c=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),22));if(n<c)c.setUTCDate(c.getUTCDate()-1);return c};
-const showVig=r=>{const p=r.almuerzo_actualizado?new Date(r.almuerzo_actualizado):null,ok=p&&p>cutoff(),v=$("vig");v.className="vig "+(ok?"ok":"off");v.innerHTML=ok?"Publicado. Se ve en la página hasta las 5:00 pm.":`El almuerzo anterior ya no se ve en la página (se quita a las 5:00 pm). Cámbialo y toca Guardar, o <button class="btn" type="button" id="repub">publicar este mismo otra vez</button>`};
+const showVig=r=>{const p=r.almuerzo_actualizado?new Date(r.almuerzo_actualizado):null,ok=p&&p>cutoff(),v=$("vig");v.className="vig "+(ok?"ok":"off");v.innerHTML=ok?`Publicado. Se ve en la página hasta las 5:00 pm.<br><button class="btn" type="button" id="unpub">Quitar el almuerzo de la página</button>`:`El almuerzo anterior ya no se ve en la página (se quita a las 5:00 pm). Cámbialo y toca Guardar, o <button class="btn" type="button" id="repub">publicar este mismo otra vez</button>`};
 const fill=r=>{
   $("precio").value=r.precio||"";
   const gs=(r.grupos||[]).length?r.grupos:[{nombre:"Sopa del día",opciones:[]},{nombre:"Proteína",opciones:[]}];
@@ -186,7 +186,16 @@ $("lf").addEventListener("submit",async e=>{
 $("out").addEventListener("click",async()=>{if(dirty&&!window.confirm("Hay cambios sin guardar. ¿Salir de todos modos?"))return;await sb.auth.signOut();show()});
 $("ed").addEventListener("input",e=>{if(e.target.closest("#t-hoy"))touched=true;mark()});
 $("ed").addEventListener("change",e=>{if(e.target.closest("#t-hoy"))touched=true});
-$("vig").addEventListener("click",e=>{if(e.target.closest("#repub")){touched=true;$("save").click()}});
+$("vig").addEventListener("click",async e=>{
+  if(e.target.closest("#repub")){touched=true;$("save").click();return}
+  const u=e.target.closest("#unpub");if(!u)return;
+  if(!window.confirm("¿Quitar el almuerzo de hoy de la página? Las opciones quedan guardadas aquí por si lo quieres publicar otra vez."))return;
+  u.disabled=true;$("ferr").hidden=true;
+  const {data,error}=await sb.from("menu_dia").update({almuerzo_actualizado:null}).eq("id",1).select().maybeSingle();
+  u.disabled=false;
+  if(error||!data){fail("No se pudo quitar. "+(error?error.message:"Revisa que hayas iniciado sesión."));return}
+  showVig(data);$("msg").textContent="Almuerzo quitado de la página.";
+});
 $("ed").addEventListener("change",()=>mark());
 $("ed").addEventListener("click",e=>{
   const b=e.target.closest("[data-rm]");if(b){b.closest(".grp,.esp").remove();mark();return}
