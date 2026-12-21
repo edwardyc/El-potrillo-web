@@ -307,7 +307,7 @@ const drawDia=()=>{
   </div>`;
   almSum();if(window.__draw)window.__draw();
 };
-const almGroups=()=>dia.grupos.filter(x=>x&&x.nombre&&Array.isArray(x.opciones)&&x.opciones.length);
+const almGroups=()=>{const m=new Map();dia.grupos.forEach(x=>{if(!x||!x.nombre||!Array.isArray(x.opciones))return;const k=String(x.nombre).trim().toLowerCase();if(!m.has(k))m.set(k,{nombre:x.nombre,opciones:[]});x.opciones.forEach(o=>{if(o&&!m.get(k).opciones.includes(o))m.get(k).opciones.push(o)})});return [...m.values()].filter(x=>x.opciones.length)};
 const almPick=()=>almGroups().map((x,gi)=>x.opciones[+(document.querySelector(`input[name="alm-${gi}"]:checked`)?.value||0)]);
 const almSum=()=>{const e=document.getElementById("almsum");if(e)e.textContent="Tu almuerzo: "+almPick().join(" · ")};
 document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;vista=b.dataset.v;drawDia()});
