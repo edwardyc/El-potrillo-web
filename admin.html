@@ -103,9 +103,9 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 
     <div class="card">
       <h2>Opciones para escoger</h2>
-      <p class="hint">Cada grupo es una pregunta para el cliente (sopa, proteína, principio, bebida). Escribe una opción por línea.</p>
+      <p class="hint">Escribe una opción por línea. Si un grupo tiene una sola opción (por ejemplo, la sopa del día), se muestra fija; si tiene varias (por ejemplo, las proteínas), el cliente escoge una.</p>
       <div id="grupos"></div>
-      <div class="btns"><button class="btn" type="button" id="addg">Agregar grupo</button><button class="btn" type="button" id="base">Usar grupos básicos</button></div>
+      <div class="btns"><button class="btn" type="button" id="addg">Agregar grupo</button><button class="btn" type="button" id="base">Agregar sopa y proteína</button></div>
     </div>
 
     <div class="card">
@@ -157,7 +157,8 @@ const cutoff=()=>{const n=new Date(),c=new Date(Date.UTC(n.getUTCFullYear(),n.ge
 const showVig=r=>{const p=r.almuerzo_actualizado?new Date(r.almuerzo_actualizado):null,ok=p&&p>cutoff(),v=$("vig");v.className="vig "+(ok?"ok":"off");v.innerHTML=ok?"Publicado. Se ve en la página hasta las 5:00 pm.":`El almuerzo anterior ya no se ve en la página (se quita a las 5:00 pm). Cámbialo y toca Guardar, o <button class="btn" type="button" id="repub">publicar este mismo otra vez</button>`};
 const fill=r=>{
   $("activo").checked=r.activo!==false;$("titulo").value=r.titulo||"";$("precio").value=r.precio||"";$("incluye").value=r.incluye||"";$("nota").value=r.nota||"";
-  $("grupos").innerHTML=(r.grupos||[]).map(grpHTML).join("");
+  const gs=(r.grupos||[]).length?r.grupos:[{nombre:"Sopa del día",opciones:[]},{nombre:"Proteína",opciones:[]}];
+  $("grupos").innerHTML=gs.map(grpHTML).join("");
   $("esps").innerHTML=(r.especiales||[]).map(espHTML).join("");
   const c=Array.isArray(r.carta)&&r.carta.length?r.carta:(window.CARTA_BASE||[]);
   $("carta").innerHTML=c.map(g=>secHTML(g,false)).join("");
@@ -207,7 +208,7 @@ $("carta").addEventListener("input",e=>{if(e.target.classList.contains("cs"))sec
 $("adds").addEventListener("click",()=>{$("carta").insertAdjacentHTML("beforeend",secHTML(undefined,true));$("carta").lastElementChild.querySelector("input").focus();mark()});
 $("addg").addEventListener("click",()=>{$("grupos").insertAdjacentHTML("beforeend",grpHTML());$("grupos").lastElementChild.querySelector("input").focus();mark()});
 $("adde").addEventListener("click",()=>{$("esps").insertAdjacentHTML("beforeend",espHTML());$("esps").lastElementChild.querySelector("input").focus();mark()});
-$("base").addEventListener("click",()=>{const have=new Set([...document.querySelectorAll(".gn")].map(i=>i.value.trim().toLowerCase()));["Sopa","Proteína","Principio","Bebida"].filter(n=>!have.has(n.toLowerCase())).forEach(n=>$("grupos").insertAdjacentHTML("beforeend",grpHTML({nombre:n,opciones:[]})));mark()});
+$("base").addEventListener("click",()=>{const have=new Set([...document.querySelectorAll(".gn")].map(i=>i.value.trim().toLowerCase()));["Sopa del día","Proteína"].filter(n=>!have.has(n.toLowerCase())).forEach(n=>$("grupos").insertAdjacentHTML("beforeend",grpHTML({nombre:n,opciones:[]})));mark()});
 $("save").addEventListener("click",async()=>{
   if($("activo").checked&&!num($("precio").value)&&!window.confirm("El almuerzo no tiene precio. ¿Guardar así?"))return;
   const b=$("save");b.disabled=true;$("msg").textContent="Guardando…";$("ferr").hidden=true;

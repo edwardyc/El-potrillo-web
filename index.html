@@ -131,6 +131,8 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
 .alm .sum{margin:18px 0 0;padding:12px 14px;border-radius:10px;background:var(--paper);font-weight:600}
 .alm .btns{margin-top:14px}
 .alm .btn.g:disabled{opacity:.5}
+.fixed{margin:14px 0 0;font-size:17px}
+.fixed b{text-transform:uppercase;font-size:14px;letter-spacing:.02em}
 .hint{font-size:14px;color:var(--soft);margin:8px 0 0}
 .esp{font-size:22px;color:var(--wood);margin:24px 0 4px}
 .sample{font-size:13px;color:var(--soft);text-align:center;margin-top:10px}
@@ -287,7 +289,7 @@ const drawDia=()=>{
   const carta=vista==="carta";
   document.getElementById("carta").hidden=!carta;
   document.getElementById("daily").hidden=carta;
-  document.getElementById("mdesc").textContent=carta?(hoy===0?"Carta de domingo: cocina santandereana de la casa.":"La carta completa se sirve y se pide los domingos."):(dia&&almGroups().length?"Arma tu almuerzo escogiendo una opción de cada grupo.":"Lo que hay hoy en la cocina.");
+  document.getElementById("mdesc").textContent=carta?(hoy===0?"Carta de domingo: cocina santandereana de la casa.":"La carta completa se sirve y se pide los domingos."):(dia&&almGroups().length?"Escoge las opciones de tu almuerzo.":"Lo que hay hoy en la cocina.");
   document.querySelectorAll("#cols .add").forEach(b=>{b.disabled=hoy!==0;b.title=hoy!==0?"La carta se pide los domingos":""});
   if(carta)return;
   const box=document.getElementById("daily");
@@ -298,7 +300,7 @@ const drawDia=()=>{
   const g=almGroups();
   box.innerHTML=`<div class="alm">${hasAlm?`<div class="top"><h3>${esc(dia.titulo)||"Almuerzo del día"}</h3>${dia.precio?`<span class="price">${fmt(dia.precio)}</span>`:""}</div>
   ${dia.incluye?`<p class="inc">Incluye: ${esc(dia.incluye)}</p>`:""}${dia.nota?`<p class="inc"><b>${esc(dia.nota)}</b></p>`:""}
-  ${g.map((x,gi)=>`<fieldset><legend>${esc(x.nombre)}</legend><div class="opts">${x.opciones.map((o,i)=>`<label class="opt"><input type="radio" name="alm-${gi}" value="${i}"${i?"":" checked"}> ${esc(o)}</label>`).join("")}</div></fieldset>`).join("")}
+  ${g.map((x,gi)=>x.opciones.length===1?`<p class="fixed"><b>${esc(x.nombre)}:</b> ${esc(x.opciones[0])}</p>`:`<fieldset><legend>${esc(x.nombre)}</legend><div class="opts">${x.opciones.map((o,i)=>`<label class="opt"><input type="radio" name="alm-${gi}" value="${i}"${i?"":" checked"}> ${esc(o)}</label>`).join("")}</div></fieldset>`).join("")}
   ${g.length?`<p class="sum" id="almsum"></p>`:""}
   <div class="btns"><button class="btn g" type="button" id="almadd">Agregar almuerzo al pedido</button></div>`:""}
   ${dia.especiales.length?`<h3 class="esp">${hasAlm?"También hoy":"Platos de hoy"}</h3>${dia.especiales.map((e,i)=>`<div class="item"><h3>${esc(e.nombre)}</h3><span class="price">${fmt(+e.precio||0)}</span>${e.detalle?`<p>${esc(e.detalle)}</p>`:""}<button class="add" type="button" data-id="esp-${i}">Agregar</button></div>`).join("")}`:""}
