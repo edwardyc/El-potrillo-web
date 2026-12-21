@@ -92,13 +92,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
     <div class="card">
       <h2>Almuerzo de hoy</h2>
       <p class="vig" id="vig"></p>
-      <label class="switch"><input type="checkbox" id="activo"> Mostrar el almuerzo del día en la página</label>
-      <div class="row">
-        <label>Nombre<input id="titulo" placeholder="Almuerzo del día"></label>
-        <label>Precio (pesos)<input id="precio" inputmode="numeric" placeholder="16000"></label>
-      </div>
-      <label>Incluye<input id="incluye" placeholder="Arroz, ensalada, tajadas y arepa santandereana"></label>
-      <label>Aviso (opcional)<input id="nota" placeholder="Ej: hoy hay mute santandereano"></label>
+      <label>Precio del almuerzo (pesos)<input id="precio" inputmode="numeric" placeholder="16000"></label>
     </div>
 
     <div class="card">
@@ -156,7 +150,7 @@ let touched=false;
 const cutoff=()=>{const n=new Date(),c=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),22));if(n<c)c.setUTCDate(c.getUTCDate()-1);return c};
 const showVig=r=>{const p=r.almuerzo_actualizado?new Date(r.almuerzo_actualizado):null,ok=p&&p>cutoff(),v=$("vig");v.className="vig "+(ok?"ok":"off");v.innerHTML=ok?"Publicado. Se ve en la página hasta las 5:00 pm.":`El almuerzo anterior ya no se ve en la página (se quita a las 5:00 pm). Cámbialo y toca Guardar, o <button class="btn" type="button" id="repub">publicar este mismo otra vez</button>`};
 const fill=r=>{
-  $("activo").checked=r.activo!==false;$("titulo").value=r.titulo||"";$("precio").value=r.precio||"";$("incluye").value=r.incluye||"";$("nota").value=r.nota||"";
+  $("precio").value=r.precio||"";
   const gs=(r.grupos||[]).length?r.grupos:[{nombre:"Sopa del día",opciones:[]},{nombre:"Proteína",opciones:[]}];
   $("grupos").innerHTML=gs.map(grpHTML).join("");
   $("esps").innerHTML=(r.especiales||[]).map(espHTML).join("");
@@ -167,7 +161,7 @@ const fill=r=>{
   mark(false);$("msg").textContent="Sin cambios";
 };
 const collect=()=>({
-  activo:$("activo").checked,titulo:$("titulo").value.trim(),precio:num($("precio").value),incluye:$("incluye").value.trim(),nota:$("nota").value.trim(),
+  activo:true,titulo:"Almuerzo del día",precio:num($("precio").value),incluye:"",nota:"",
   grupos:[...document.querySelectorAll(".grp")].map(d=>({nombre:d.querySelector(".gn").value.trim(),opciones:d.querySelector(".go").value.split("\n").map(s=>s.trim()).filter(Boolean)})).filter(g=>g.nombre&&g.opciones.length),
   carta:(()=>{const used=new Set();return [...document.querySelectorAll("#carta .sec")].map(d=>({s:d.querySelector(".cs").value.trim(),items:[...d.querySelectorAll(".it")].map(x=>{const n=x.querySelector(".cn").value.trim();let id=x.dataset.id||slugId(n),k=id,j=2;while(used.has(k))k=id+"-"+j++;used.add(k);return {id:k,n,d:x.querySelector(".cd").value.trim(),p:num(x.querySelector(".cp").value)}}).filter(i=>i.n)})).filter(g=>g.s&&g.items.length)})(),
   especiales:[...document.querySelectorAll(".esp")].map(d=>({nombre:d.querySelector(".en").value.trim(),detalle:d.querySelector(".ed").value.trim(),precio:num(d.querySelector(".ep").value)})).filter(e=>e.nombre)
@@ -210,7 +204,7 @@ $("addg").addEventListener("click",()=>{$("grupos").insertAdjacentHTML("beforeen
 $("adde").addEventListener("click",()=>{$("esps").insertAdjacentHTML("beforeend",espHTML());$("esps").lastElementChild.querySelector("input").focus();mark()});
 $("base").addEventListener("click",()=>{const have=new Set([...document.querySelectorAll(".gn")].map(i=>i.value.trim().toLowerCase()));["Sopa del día","Proteína"].filter(n=>!have.has(n.toLowerCase())).forEach(n=>$("grupos").insertAdjacentHTML("beforeend",grpHTML({nombre:n,opciones:[]})));mark()});
 $("save").addEventListener("click",async()=>{
-  if($("activo").checked&&!num($("precio").value)&&!window.confirm("El almuerzo no tiene precio. ¿Guardar así?"))return;
+  if(touched&&!num($("precio").value)&&!window.confirm("El almuerzo no tiene precio. ¿Guardar así?"))return;
   const b=$("save");b.disabled=true;$("msg").textContent="Guardando…";$("ferr").hidden=true;
   const {data,error}=await sb.from("menu_dia").update(Object.assign(collect(),touched?{almuerzo_actualizado:new Date().toISOString()}:{})).eq("id",1).select().maybeSingle();
   b.disabled=false;
