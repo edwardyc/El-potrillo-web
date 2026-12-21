@@ -133,6 +133,8 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
 .alm .btn.g:disabled{opacity:.5}
 .fixed{margin:14px 0 0;font-size:17px}
 .fixed b{text-transform:uppercase;font-size:14px;letter-spacing:.02em}
+.sharebox{justify-content:center;border-top:1px dashed var(--line);padding-top:16px;margin-top:20px}
+.btn.sh{background:#25d366;border-color:#25d366;color:#0b3d1f}
 .hint{font-size:14px;color:var(--soft);margin:8px 0 0}
 .esp{font-size:22px;color:var(--wood);margin:24px 0 4px}
 .sample{font-size:13px;color:var(--soft);text-align:center;margin-top:10px}
@@ -244,6 +246,7 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
 
 <script src="config.js"></script>
 <script src="carta-base.js"></script>
+<script src="share.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -304,6 +307,7 @@ const drawDia=()=>{
   ${g.length?`<p class="sum" id="almsum"></p>`:""}
   <div class="btns"><button class="btn g" type="button" id="almadd">Agregar almuerzo al pedido</button></div>`:""}
   ${dia.especiales.length?`<h3 class="esp">${hasAlm?"También hoy":"Platos de hoy"}</h3>${dia.especiales.map((e,i)=>`<div class="item"><h3>${esc(e.nombre)}</h3><span class="price">${fmt(+e.precio||0)}</span>${e.detalle?`<p>${esc(e.detalle)}</p>`:""}<button class="add" type="button" data-id="esp-${i}">Agregar</button></div>`).join("")}`:""}
+  <div class="btns sharebox"><button class="btn sh" type="button" id="share">Compartir menú del día</button></div><p class="hint" id="sherr" hidden></p>
   </div>`;
   almSum();if(window.__draw)window.__draw();
 };
@@ -312,6 +316,7 @@ const almPick=()=>almGroups().map((x,gi)=>x.opciones[+(document.querySelector(`i
 const almSum=()=>{const e=document.getElementById("almsum");if(e)e.textContent="Tu almuerzo: "+almPick().join(" · ")};
 document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;vista=b.dataset.v;drawDia()});
 document.getElementById("daily").addEventListener("change",almSum);
+document.getElementById("daily").addEventListener("click",e=>{const b=e.target.closest("#share");if(!b||!dia||!window.__shareMenu)return;window.__shareMenu({grupos:almGroups(),especiales:dia.especiales,precio:dia.precio},b,document.getElementById("sherr"))});
 const loadDia=async()=>{
   if(!CFG.SUPABASE_URL){diaErr=true;drawDia();return}
   const t=setTimeout(()=>{if(!dia){diaErr=true;drawDia()}},10000);
