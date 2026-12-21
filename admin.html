@@ -32,6 +32,9 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .btn.x{border-color:var(--line);color:var(--red);min-height:40px;padding:0 14px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.tabs{display:flex;gap:6px;margin-top:4px;position:sticky;top:0;z-index:3;background:var(--paper);padding:8px 0}
+.tabs button{flex:1;min-height:46px;border-radius:999px;border:2px solid var(--wood);background:#fff;color:var(--wood);font:700 15px Montserrat,sans-serif;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--wood);color:var(--gold2)}
 .sec{border:2px solid var(--line);border-radius:12px;padding:12px;margin-top:14px;background:var(--paper)}
 .sec .it{background:#fff;border:1.5px dashed var(--line);border-radius:10px;padding:10px;margin-top:10px}
 .sec .it .top{display:flex;gap:10px;align-items:end}
@@ -67,6 +70,11 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 
   <section id="ed" hidden>
     <p class="hint" id="upd"></p>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-t="hoy" aria-selected="true">Almuerzo de hoy</button>
+      <button type="button" role="tab" data-t="domingo" aria-selected="false">Carta del domingo</button>
+    </div>
+    <div id="t-hoy">
     <div class="card">
       <h2>Almuerzo de hoy</h2>
       <label class="switch"><input type="checkbox" id="activo"> Mostrar el almuerzo del día en la página</label>
@@ -91,12 +99,15 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
       <div id="esps"></div>
       <div class="btns"><button class="btn" type="button" id="adde">Agregar plato</button></div>
     </div>
+    </div>
 
+    <div id="t-domingo" hidden>
     <div class="card">
       <h2>Carta del domingo</h2>
       <p class="hint">Secciones y platos de la carta, con sus precios. Los cambios se ven en la página al guardar.</p>
       <div id="carta"></div>
       <div class="btns"><button class="btn" type="button" id="adds">Agregar sección</button></div>
+    </div>
     </div>
   </section>
   <p class="err" id="ferr" hidden></p>
@@ -166,6 +177,9 @@ $("ed").addEventListener("click",e=>{
   const bs=e.target.closest("[data-rms]");if(bs){const sc=bs.closest(".sec");const n=sc.querySelectorAll(".it").length;if(n&&!window.confirm(`¿Quitar la sección con sus ${n} platos?`))return;sc.remove();mark();return}
   const ai=e.target.closest("[data-addi]");if(ai){const its=ai.closest(".sec").querySelector(".its");its.insertAdjacentHTML("beforeend",itHTML());its.lastElementChild.querySelector("input").focus();mark()}
 });
+const tab=t=>{document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$("t-hoy").hidden=t!=="hoy";$("t-domingo").hidden=t!=="domingo";try{sessionStorage.setItem("potrillo-tab",t)}catch(e){}};
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b){tab(b.dataset.t);scrollTo(0,0)}});
+try{const t=sessionStorage.getItem("potrillo-tab");if(t==="domingo")tab(t)}catch(e){}
 $("adds").addEventListener("click",()=>{$("carta").insertAdjacentHTML("beforeend",secHTML());$("carta").lastElementChild.querySelector("input").focus();mark()});
 $("addg").addEventListener("click",()=>{$("grupos").insertAdjacentHTML("beforeend",grpHTML());$("grupos").lastElementChild.querySelector("input").focus();mark()});
 $("adde").addEventListener("click",()=>{$("esps").insertAdjacentHTML("beforeend",espHTML());$("esps").lastElementChild.querySelector("input").focus();mark()});
