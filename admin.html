@@ -37,7 +37,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .vig.off{background:#a3321c14;color:var(--red)}
 .vig .btn{min-height:40px;margin-top:8px;font-size:14px}
 .tabs{display:flex;gap:6px;margin-top:4px;position:sticky;top:0;z-index:3;background:var(--paper);padding:8px 0}
-.tabs button{flex:1;min-height:46px;border-radius:999px;border:2px solid var(--wood);background:#fff;color:var(--wood);font:700 15px Montserrat,sans-serif;cursor:pointer}
+.tabs button{flex:1;padding:0 8px;min-height:46px;border-radius:999px;border:2px solid var(--wood);background:#fff;color:var(--wood);font:700 15px Montserrat,sans-serif;cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--wood);color:var(--gold2)}
 .sec{border:2px solid var(--line);border-radius:12px;margin-top:12px;background:var(--paper)}
 .sec summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;cursor:pointer;font-weight:800;font-size:17px;list-style:none}
@@ -87,6 +87,7 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
     <div class="tabs" role="tablist">
       <button type="button" role="tab" data-t="hoy" aria-selected="true">Almuerzo de hoy</button>
       <button type="button" role="tab" data-t="domingo" aria-selected="false">Carta del domingo</button>
+      <button type="button" role="tab" data-t="noticias" aria-selected="false">Noticias</button>
     </div>
     <div id="t-hoy">
     <div class="card">
@@ -118,6 +119,15 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
       <div class="btns"><button class="btn" type="button" id="adds">Agregar sección</button></div>
     </div>
     </div>
+
+    <div id="t-noticias" hidden>
+    <div class="card">
+      <h2>Noticias</h2>
+      <p class="hint">Aparecen en una ventana apenas el cliente abre la página. Si no hay noticias, la ventana no sale. Con "Mostrar hasta", la noticia se quita sola después de esa fecha.</p>
+      <div id="news"></div>
+      <div class="btns"><button class="btn" type="button" id="addn">Agregar noticia</button></div>
+    </div>
+    </div>
   </section>
   <p class="err" id="ferr" hidden></p>
 </main>
@@ -139,6 +149,7 @@ const sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY);
 let ver=null,dirty=false;
 const mark=(d=true)=>{dirty=d;$("msg").textContent=d?"Hay cambios sin guardar":"Guardado";};
 const grpHTML=(g={nombre:"",opciones:[]})=>`<div class="grp"><div class="top"><label>Grupo<input class="gn" value="${esc(g.nombre)}" placeholder="Ej: Sopa"></label><button class="btn x" type="button" data-rm>Quitar</button></div><label>Opciones (una por línea)<textarea class="go" placeholder="Mute santandereano&#10;Consomé de pollo">${esc((g.opciones||[]).join("\n"))}</textarea></label></div>`;
+const newsHTML=(n={titulo:"",texto:"",hasta:""})=>`<div class="esp nw"><div class="top"><label>Título<input class="nt" value="${esc(n.titulo)}" placeholder="Ej: Abrimos el 24 de diciembre"></label><button class="btn x" type="button" data-rm>Quitar</button></div><label>Texto<textarea class="nx" placeholder="Ej: Este 24 atendemos de 12:00 pm a 4:00 pm. ¡Feliz Navidad!">${esc(n.texto)}</textarea></label><label>Mostrar hasta (opcional)<input class="nh" type="date" value="${esc(n.hasta)}"></label></div>`;
 const espHTML=(e={nombre:"",detalle:"",precio:""})=>`<div class="esp"><div class="top"><label>Plato<input class="en" value="${esc(e.nombre)}" placeholder="Ej: Mojarra frita"></label><button class="btn x" type="button" data-rm>Quitar</button></div><div class="row"><label>Detalle<input class="ed" value="${esc(e.detalle)}" placeholder="Con patacones y ensalada"></label><label>Precio<input class="ep" inputmode="numeric" value="${esc(e.precio)}" placeholder="32000"></label></div></div>`;
 const mv='<span class="mv"><button class="btn m" type="button" data-up aria-label="Subir">↑</button><button class="btn m" type="button" data-dn aria-label="Bajar">↓</button></span>';
 const itHTML=(i={n:"",d:"",p:""})=>`<div class="it" data-id="${esc(i.id||"")}"><div class="r1"><label>Plato<input class="cn" value="${esc(i.n)}" placeholder="Ej: Churrasquito"></label><label class="pr">Precio<input class="cp" inputmode="numeric" value="${esc(i.p)}" placeholder="32000"></label></div><label>Detalle<input class="cd" value="${esc(i.d)}" placeholder="Acompañamientos, gramos…"></label><div class="acts">${mv}<button class="btn x" type="button" data-rmi>Quitar plato</button></div></div>`;
@@ -154,6 +165,7 @@ const fill=r=>{
   const gs=(r.grupos||[]).length?r.grupos:[{nombre:"Sopa del día",opciones:[]},{nombre:"Proteína",opciones:[]}];
   $("grupos").innerHTML=gs.map(grpHTML).join("");
   $("esps").innerHTML=(r.especiales||[]).map(espHTML).join("");
+  $("news").innerHTML=(Array.isArray(r.noticias)?r.noticias:[]).map(newsHTML).join("");
   const c=Array.isArray(r.carta)&&r.carta.length?r.carta:(window.CARTA_BASE||[]);
   $("carta").innerHTML=c.map(g=>secHTML(g,false)).join("");
   ver=r.actualizado;touched=false;showVig(r);
@@ -163,6 +175,7 @@ const fill=r=>{
 const collect=()=>({
   activo:true,titulo:"Almuerzo del día",precio:num($("precio").value),incluye:"",nota:"",
   grupos:[...document.querySelectorAll(".grp")].map(d=>({nombre:d.querySelector(".gn").value.trim(),opciones:d.querySelector(".go").value.split("\n").map(s=>s.trim()).filter(Boolean)})).filter(g=>g.nombre&&g.opciones.length).reduce((a,g)=>{const f=a.find(x=>x.nombre.toLowerCase()===g.nombre.toLowerCase());if(f)g.opciones.forEach(o=>{if(!f.opciones.includes(o))f.opciones.push(o)});else a.push(g);return a},[]),
+  noticias:[...document.querySelectorAll("#news .nw")].map(d=>({titulo:d.querySelector(".nt").value.trim(),texto:d.querySelector(".nx").value.trim(),hasta:d.querySelector(".nh").value})).filter(n=>n.titulo||n.texto),
   carta:(()=>{const used=new Set();return [...document.querySelectorAll("#carta .sec")].map(d=>({s:d.querySelector(".cs").value.trim(),items:[...d.querySelectorAll(".it")].map(x=>{const n=x.querySelector(".cn").value.trim();let id=x.dataset.id||slugId(n),k=id,j=2;while(used.has(k))k=id+"-"+j++;used.add(k);return {id:k,n,d:x.querySelector(".cd").value.trim(),p:num(x.querySelector(".cp").value)}}).filter(i=>i.n)})).filter(g=>g.s&&g.items.length)})(),
   especiales:[...document.querySelectorAll(".esp")].map(d=>({nombre:d.querySelector(".en").value.trim(),detalle:d.querySelector(".ed").value.trim(),precio:num(d.querySelector(".ep").value)})).filter(e=>e.nombre)
 });
@@ -204,10 +217,11 @@ $("ed").addEventListener("click",e=>{
   const ai=e.target.closest("[data-addi]");if(ai){const sc=ai.closest(".sec"),its=sc.querySelector(".its");its.insertAdjacentHTML("beforeend",itHTML());its.lastElementChild.querySelector("input").focus();secCount(sc);mark();return}
   const up=e.target.closest("[data-up],[data-dn]");if(up){const el=up.closest(".it")&&up.closest(".acts").parentElement.classList.contains("it")?up.closest(".it"):up.closest(".sec");const sib=up.hasAttribute("data-up")?el.previousElementSibling:el.nextElementSibling;if(!sib)return;if(up.hasAttribute("data-up"))sib.before(el);else sib.after(el);up.focus();mark()}
 });
-const tab=t=>{document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$("t-hoy").hidden=t!=="hoy";$("t-domingo").hidden=t!=="domingo";try{sessionStorage.setItem("potrillo-tab",t)}catch(e){}};
+const tab=t=>{document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));$("t-hoy").hidden=t!=="hoy";$("t-domingo").hidden=t!=="domingo";$("t-noticias").hidden=t!=="noticias";try{sessionStorage.setItem("potrillo-tab",t)}catch(e){}};
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(b){tab(b.dataset.t);scrollTo(0,0)}});
-try{const t=sessionStorage.getItem("potrillo-tab");if(t==="domingo")tab(t)}catch(e){}
+try{const t=sessionStorage.getItem("potrillo-tab");if(t==="domingo"||t==="noticias")tab(t)}catch(e){}
 $("carta").addEventListener("input",e=>{if(e.target.classList.contains("cs"))secCount(e.target.closest(".sec"))});
+$("addn").addEventListener("click",()=>{$("news").insertAdjacentHTML("beforeend",newsHTML());$("news").lastElementChild.querySelector("input").focus();mark()});
 $("adds").addEventListener("click",()=>{$("carta").insertAdjacentHTML("beforeend",secHTML(undefined,true));$("carta").lastElementChild.querySelector("input").focus();mark()});
 $("addg").addEventListener("click",()=>{$("grupos").insertAdjacentHTML("beforeend",grpHTML());$("grupos").lastElementChild.querySelector("input").focus();mark()});
 $("adde").addEventListener("click",()=>{$("esps").insertAdjacentHTML("beforeend",espHTML());$("esps").lastElementChild.querySelector("input").focus();mark()});
@@ -217,7 +231,7 @@ $("save").addEventListener("click",async()=>{
   const b=$("save");b.disabled=true;$("msg").textContent="Guardando…";$("ferr").hidden=true;
   const {data,error}=await sb.from("menu_dia").update(Object.assign(collect(),touched?{almuerzo_actualizado:new Date().toISOString()}:{})).eq("id",1).select().maybeSingle();
   b.disabled=false;
-  if(error||!data){$("msg").textContent="No se guardó";fail("No se pudo guardar. "+(error?(/almuerzo_actualizado/.test(error.message)?"Falta agregar la columna almuerzo_actualizado en Supabase (ver README).":/carta/.test(error.message)?"Falta agregar la columna de la carta en Supabase (ver README).":error.message):"Revisa que hayas iniciado sesión."));return}
+  if(error||!data){$("msg").textContent="No se guardó";fail("No se pudo guardar. "+(error?(/noticias/.test(error.message)?"Falta agregar la columna de noticias en Supabase (ver README).":/almuerzo_actualizado/.test(error.message)?"Falta agregar la columna almuerzo_actualizado en Supabase (ver README).":/carta/.test(error.message)?"Falta agregar la columna de la carta en Supabase (ver README).":error.message):"Revisa que hayas iniciado sesión."));return}
   fill(data);$("msg").textContent="Guardado. Ya se ve en la página.";
 });
 addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});

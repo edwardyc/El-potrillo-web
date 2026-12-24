@@ -136,6 +136,18 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
 .sharebox{justify-content:center;border-top:1px dashed var(--line);padding-top:16px;margin-top:20px}
 .btn.sh{background:#25d366;border-color:#25d366;color:#0b3d1f}
 .hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+#news{width:min(92vw,460px);max-height:86svh;overflow:auto;border:0;border-radius:18px;padding:26px 22px 22px;text-align:center;color:var(--cream);background:linear-gradient(180deg,var(--wood2),var(--wood));box-shadow:0 0 0 3px var(--gold),0 24px 60px #000a}
+#news{position:fixed}
+.nivy{position:absolute;top:0;left:0;width:150px;height:auto;pointer-events:none;opacity:.9}
+#news>*:not(.nivy){position:relative}
+#news::backdrop{background:#000000b0}
+#news img{width:96px;height:96px;border-radius:50%;display:block;margin:0 auto 10px}
+#news h2{font-size:30px;color:var(--gold2);margin-bottom:6px}
+#news article{border-top:1px solid #d9a44166;padding:14px 0 4px;text-align:left}
+#news article:first-child{border-top:0}
+#news h3{font:800 18px Montserrat,sans-serif;color:var(--gold2);margin-bottom:4px}
+#news p{margin:0;color:#eadfca}
+#news .btn{margin-top:18px;width:100%}
 .esp{font-size:22px;color:var(--wood);margin:24px 0 4px}
 .sample{font-size:13px;color:var(--soft);text-align:center;margin-top:10px}
 .add:disabled{opacity:.45;cursor:not-allowed;background:transparent;color:var(--ivy)}
@@ -229,6 +241,14 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
 </section>
 
 <a class="cartbar" id="cartbar" href="#pedido" hidden></a>
+<dialog id="news" aria-labelledby="newsh">
+  <svg class="nivy" viewBox="0 0 300 260" aria-hidden="true"><use href="#vine"/></svg>
+  <img src="logo.png" alt="" width="96" height="96">
+  <h2 id="newsh">Noticias</h2>
+  <div id="newsl"></div>
+  <button class="btn g" type="button" id="newsok">Entendido</button>
+</dialog>
+
 <footer><b>La Fonda El Potrillo</b><br>Restaurante · Bar</footer>
 
 <section id="qr" aria-label="Código QR del menú">
@@ -317,6 +337,20 @@ const almSum=()=>{const e=document.getElementById("almsum");if(e)e.textContent="
 document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;vista=b.dataset.v;drawDia()});
 document.getElementById("daily").addEventListener("change",almSum);
 document.getElementById("daily").addEventListener("click",e=>{const b=e.target.closest("#share");if(!b||!dia||!window.__shareMenu)return;window.__shareMenu({grupos:almGroups(),especiales:dia.especiales,precio:dia.precio},b,document.getElementById("sherr"))});
+const showNews=list=>{
+  if(!Array.isArray(list))return;
+  const hoyCO=new Date(Date.now()-5*3600e3).toISOString().slice(0,10);
+  const ns=list.filter(n=>n&&(n.titulo||n.texto)&&(!n.hasta||hoyCO<=n.hasta));
+  if(!ns.length)return;
+  const key=JSON.stringify(ns);try{if(sessionStorage.getItem("potrillo-news")===key)return}catch(e){}
+  const d=document.getElementById("news");
+  document.getElementById("newsl").innerHTML=ns.map(n=>`<article>${n.titulo?`<h3>${esc(n.titulo)}</h3>`:""}${n.texto?`<p>${esc(n.texto).replace(/\n/g,"<br>")}</p>`:""}</article>`).join("");
+  const close=()=>{try{sessionStorage.setItem("potrillo-news",key)}catch(e){}d.close()};
+  document.getElementById("newsok").onclick=close;
+  d.addEventListener("click",e=>{if(e.target===d)close()});
+  d.addEventListener("cancel",()=>{try{sessionStorage.setItem("potrillo-news",key)}catch(e){}});
+  if(location.hash!=="#qr"){try{d.showModal()}catch(e){d.setAttribute("open","")}}
+};
 const loadDia=async()=>{
   if(!CFG.SUPABASE_URL){diaErr=true;drawDia();return}
   const t=setTimeout(()=>{if(!dia){diaErr=true;drawDia()}},10000);
@@ -328,6 +362,7 @@ const loadDia=async()=>{
     const pub=row.almuerzo_actualizado?new Date(row.almuerzo_actualizado):null;
     dia={vigente:!!pub&&pub>cut,tarde:((nowD.getUTCHours()+19)%24)>=17,activo:row.activo!==false,titulo:row.titulo||"",precio:+row.precio||0,incluye:row.incluye||"",nota:row.nota||"",grupos:Array.isArray(row.grupos)?row.grupos:[],especiales:Array.isArray(row.especiales)?row.especiales.filter(e=>e&&e.nombre):[]};
     dia.especiales.forEach((e,i)=>all["esp-"+i]={id:"esp-"+i,n:e.nombre,p:+e.precio||0});
+    showNews(row.noticias);
     if(Array.isArray(row.carta)){const c=normCarta(row.carta);if(c.length){menu=c;renderCarta();if(window.__draw)window.__draw()}}
     diaErr=false;
   }catch(e){diaErr=true}

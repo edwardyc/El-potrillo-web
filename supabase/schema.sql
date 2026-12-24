@@ -20,6 +20,9 @@ alter table public.menu_dia add column if not exists carta jsonb not null defaul
 -- Hora en que se publicó el almuerzo (la página lo oculta a las 5 pm, hora Colombia):
 alter table public.menu_dia add column if not exists almuerzo_actualizado timestamptz;
 
+-- Noticias que salen en una ventana al abrir la página:
+alter table public.menu_dia add column if not exists noticias jsonb not null default '[]'::jsonb;
+
 insert into public.menu_dia (id) values (1) on conflict (id) do nothing;
 
 alter table public.menu_dia enable row level security;
