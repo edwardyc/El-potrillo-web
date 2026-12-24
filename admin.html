@@ -177,7 +177,7 @@ const collect=()=>({
   grupos:[...document.querySelectorAll(".grp")].map(d=>({nombre:d.querySelector(".gn").value.trim(),opciones:d.querySelector(".go").value.split("\n").map(s=>s.trim()).filter(Boolean)})).filter(g=>g.nombre&&g.opciones.length).reduce((a,g)=>{const f=a.find(x=>x.nombre.toLowerCase()===g.nombre.toLowerCase());if(f)g.opciones.forEach(o=>{if(!f.opciones.includes(o))f.opciones.push(o)});else a.push(g);return a},[]),
   noticias:[...document.querySelectorAll("#news .nw")].map(d=>({titulo:d.querySelector(".nt").value.trim(),texto:d.querySelector(".nx").value.trim(),hasta:d.querySelector(".nh").value})).filter(n=>n.titulo||n.texto),
   carta:(()=>{const used=new Set();return [...document.querySelectorAll("#carta .sec")].map(d=>({s:d.querySelector(".cs").value.trim(),items:[...d.querySelectorAll(".it")].map(x=>{const n=x.querySelector(".cn").value.trim();let id=x.dataset.id||slugId(n),k=id,j=2;while(used.has(k))k=id+"-"+j++;used.add(k);return {id:k,n,d:x.querySelector(".cd").value.trim(),p:num(x.querySelector(".cp").value)}}).filter(i=>i.n)})).filter(g=>g.s&&g.items.length)})(),
-  especiales:[...document.querySelectorAll(".esp")].map(d=>({nombre:d.querySelector(".en").value.trim(),detalle:d.querySelector(".ed").value.trim(),precio:num(d.querySelector(".ep").value)})).filter(e=>e.nombre)
+  especiales:[...document.querySelectorAll("#esps .esp")].map(d=>({nombre:d.querySelector(".en").value.trim(),detalle:d.querySelector(".ed").value.trim(),precio:num(d.querySelector(".ep").value)})).filter(e=>e.nombre)
 });
 const load=async()=>{
   const {data,error}=await sb.from("menu_dia").select("*").eq("id",1).maybeSingle();
