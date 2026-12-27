@@ -16,6 +16,7 @@
    LAYOUT nav; hero band = emblem + name + hours card; paper menu in two columns; order builder; contact; phone stacks */
 :root{color-scheme:light;--wood:#2a1a10;--wood2:#3b2617;--gold:#d9a441;--gold2:#f3cf7a;--cream:#f6efe0;--paper:#f3efe6;--ink:#221710;--soft:#5d4d40;--ivy:#2f6b2c;--line:#d8cdb8}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:70px}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Rye,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
@@ -207,6 +208,7 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
     </div>
     <div class="box" aria-live="polite">
       <h3>Tu pedido</h3>
+      <p class="hint" id="cambio" hidden>El menú cambió: actualizamos los precios o quitamos platos que ya no están disponibles hoy. Revisa tu pedido.</p>
       <div id="lines"></div>
       <div class="total" id="totrow" hidden><span>Total platos</span><span id="tot"></span></div>
       <form id="of" novalidate>
@@ -265,9 +267,7 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
 </section>
 
 <script src="config.js"></script>
-<script src="carta-base.js"></script>
 <script src="share.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -287,164 +287,219 @@ body.qrmode #qr{display:grid;place-items:center;min-height:100svh;padding:24px 1
 
 <script>
 {
-let menu=Array.isArray(window.CARTA_BASE)?window.CARTA_BASE:[];
-const all={};
-const fmt=n=>"$"+(+n||0).toLocaleString("es-CO");
-const eh=t=>String(t??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-const slug=t=>"c-"+String(t).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-");
-const sec=g=>`<div class="sec" id="${slug(g.s)}"><div class="plaque">${eh(g.s)}</div>${g.items.map(i=>`<div class="item"><h3>${eh(i.n)}</h3><span class="price">${fmt(i.p)}</span>${i.d?`<p>${eh(i.d)}</p>`:""}<button class="add" type="button" data-id="${eh(i.id)}">Agregar</button></div>`).join("")}</div>`;
-const renderCarta=()=>{
-  menu.forEach(g=>g.items.forEach(i=>all[i.id]=i));
-  document.getElementById("jump").innerHTML=menu.map(g=>`<a href="#${slug(g.s)}">${eh(g.s)}</a>`).join("");
-  const tot=menu.reduce((a,g)=>a+g.items.length+2,0);let acc=0,L=[],R=[];
-  menu.forEach(g=>{(acc<tot/2?L:R).push(g);acc+=g.items.length+2});
-  document.getElementById("cols").innerHTML=`<div>${L.map(sec).join("")}</div><div>${R.map(sec).join("")}</div>`;
-};
-const normCarta=c=>c.filter(g=>g&&g.s&&Array.isArray(g.items)).map(g=>({s:String(g.s),items:g.items.filter(i=>i&&i.n).map(i=>({id:String(i.id||slug(i.n)),n:String(i.n),d:String(i.d||""),p:+i.p||0}))})).filter(g=>g.items.length);
-renderCarta();
-const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
-const hoy=new Date().getDay();
-const esc=t=>String(t??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const $=id=>document.getElementById(id);
 const CFG=window.POTRILLO||{};
-let dia=null,diaErr=false,vista=hoy===0?"carta":"hoy";
-const drawDia=()=>{
-  document.getElementById("days").innerHTML=hoy===0?"":[["hoy","Almuerzo de hoy"],["carta","Carta del domingo"]].map(([v,t])=>`<button type="button" role="tab" data-v="${v}" aria-selected="${v===vista}">${t}</button>`).join("");
-  const carta=vista==="carta";
-  document.getElementById("carta").hidden=!carta;
-  document.getElementById("daily").hidden=carta;
-  document.getElementById("mdesc").textContent=carta?(hoy===0?"Carta de domingo: cocina santandereana de la casa.":"La carta completa se sirve y se pide los domingos."):(dia&&almGroups().length?"Escoge las opciones de tu almuerzo.":"Lo que hay hoy en la cocina.");
-  document.querySelectorAll("#cols .add").forEach(b=>{b.disabled=hoy!==0;b.title=hoy!==0?"La carta se pide los domingos":""});
-  if(carta)return;
-  const box=document.getElementById("daily");
-  if(!dia){box.innerHTML=`<div class="alm"><p class="inc">${diaErr?`No pudimos cargar el menú de hoy. Pregúntalo por WhatsApp al 302 642 5058.`:"Cargando el menú de hoy…"}</p></div>`;return}
-  const hasAlm=almGroups().length||dia.incluye||dia.precio;
-  if(!dia.vigente){box.innerHTML=`<div class="alm"><h3>${dia.tarde?"El almuerzo de hoy ya terminó":"Aún no publicamos el almuerzo de hoy"}</h3><p class="inc">${dia.tarde?"Mañana publicamos el nuevo almuerzo. ":""}Escríbenos por WhatsApp al 302 642 5058 y te contamos qué hay.</p></div>`;return}
-  if(!dia.activo||(!hasAlm&&!dia.especiales.length)){box.innerHTML=`<div class="alm"><h3>Hoy no hay almuerzo del día publicado</h3><p class="inc">${esc(dia.nota)||"Escríbenos por WhatsApp al 302 642 5058 y te contamos qué hay."}</p></div>`;return}
-  const g=almGroups();
-  box.innerHTML=`<div class="alm">${hasAlm?`<div class="top"><h3>${esc(dia.titulo)||"Almuerzo del día"}</h3>${dia.precio?`<span class="price">${fmt(dia.precio)}</span>`:""}</div>
+const WA=CFG.WHATSAPP||"573026425058";
+const fmt=n=>"$"+(+n||0).toLocaleString("es-CO");
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const slug=t=>String(t).toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+/* ---------- Fecha y hora de Colombia (UTC-5), sin depender del reloj del celular ---------- */
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const ahora=()=>{const d=new Date(Date.now()-5*3600e3);return {fecha:d.toISOString().slice(0,10),dow:d.getUTCDay(),mins:d.getUTCHours()*60+d.getUTCMinutes()}};
+const hoyFecha=ahora().fecha,hoy=ahora().dow;
+
+/* ---------- Estado ---------- */
+let estado="cargando";               // cargando | listo | error
+let menu=[],dia=null,cruda="";
+let vista=hoy===0?"carta":"hoy";
+const all={};                        // todo lo que hoy se puede pedir: id -> {n,p}
+
+/* ---------- Horario y abierto/cerrado ---------- */
+const drawHorario=()=>{
+  const {mins}=ahora(),cierra=hoy===0?930:840,stat=$("stat"),dot=$("dot");
+  $("hours").innerHTML=[["Lunes a sábado","12:00 pm – 2:00 pm",hoy>0],["Domingos","12:00 pm – 3:30 pm",hoy===0],["Domicilios","12:00 pm – 2:00 pm",false]].map(r=>`<div class="row${r[2]?" today":""}"><span>${r[0]}${r[2]?" (hoy)":""}</span><span>${r[1]}</span></div>`).join("");
+  const abierto=mins>=720&&mins<cierra;
+  dot.classList.toggle("off",!abierto);
+  stat.textContent=abierto?(mins<840?"Abierto ahora · domicilios hasta las 2:00 pm":"Abierto ahora hasta las 3:30 pm")
+    :mins<720?"Abrimos hoy a las 12:00 pm":`Cerrado · ${DIAS[(hoy+1)%7]} abrimos a las 12:00 pm`;
+  $("dnote").textContent=mins>=720&&mins<840?"Domicilios abiertos ahora, hasta las 2:00 pm."
+    :"Los domicilios son de 12:00 pm a 2:00 pm. Puedes dejar tu pedido listo y enviarlo en ese horario.";
+};
+
+/* ---------- Carta del domingo ---------- */
+const normCarta=c=>c.filter(g=>g&&g.s&&Array.isArray(g.items)).map(g=>({s:String(g.s),items:g.items.filter(i=>i&&i.n).map(i=>({id:String(i.id||slug(i.n)),n:String(i.n),d:String(i.d||""),p:+i.p||0}))})).filter(g=>g.items.length);
+const secHTML=g=>`<div class="sec" id="c-${slug(g.s)}"><div class="plaque">${esc(g.s)}</div>${g.items.map(i=>`<div class="item"><h3>${esc(i.n)}</h3><span class="price">${fmt(i.p)}</span>${i.d?`<p>${esc(i.d)}</p>`:""}<button class="add" type="button" data-id="${esc(i.id)}"${hoy===0?"":` disabled title="La carta se pide los domingos"`}>Agregar</button></div>`).join("")}</div>`;
+const drawCarta=()=>{
+  $("jump").innerHTML=menu.map(g=>`<a href="#c-${slug(g.s)}">${esc(g.s)}</a>`).join("");
+  const tot=menu.reduce((a,g)=>a+g.items.length+2,0);let acc=0;const L=[],R=[];
+  menu.forEach(g=>{(acc<tot/2?L:R).push(g);acc+=g.items.length+2});
+  $("cols").innerHTML=menu.length?`<div>${L.map(secHTML).join("")}</div><div>${R.map(secHTML).join("")}</div>`:"";
+};
+
+/* ---------- Almuerzo del día ---------- */
+const grupos=()=>{const m=new Map();dia.grupos.forEach(x=>{if(!x||!x.nombre||!Array.isArray(x.opciones))return;const k=String(x.nombre).trim().toLowerCase();if(!m.has(k))m.set(k,{nombre:x.nombre,opciones:[]});x.opciones.forEach(o=>{if(o&&!m.get(k).opciones.includes(o))m.get(k).opciones.push(o)})});return [...m.values()].filter(x=>x.opciones.length)};
+const almDisponible=()=>!!dia&&dia.vigente&&dia.activo&&hoy!==0;
+// El precio entre paréntesis al final de una opción es el del almuerzo con esa opción: "Carne a la plancha (18k)" = $18.000.
+const precioOpcion=t=>{
+  const m=/\(\s*\$?\s*(\d+(?:[.,]\d+)*)\s*(k|mil)?\s*\)\s*$/i.exec(t);if(!m)return 0;
+  if(m[2])return Math.round(parseFloat(m[1].replace(",","."))*1000);
+  return /^\d{4,6}$/.test(m[1])||/^\d{1,3}([.,]\d{3})+$/.test(m[1])?+m[1].replace(/[.,]/g,""):0;
+};
+const precioAlmuerzo=picks=>Math.max(0,...picks.map(precioOpcion))||dia.precio;
+const elegido=()=>grupos().map((x,i)=>x.opciones[+(document.querySelector(`input[name="alm-${i}"]:checked`)?.value||0)]);
+const almItem=picks=>({n:(dia.titulo||"Almuerzo del día")+(picks.length?` (${picks.join(", ")})`:""),p:precioAlmuerzo(picks)});
+const almResumen=()=>{const e=$("almsum");if(!e)return;const p=elegido();e.textContent=`Tu almuerzo: ${p.join(" · ")}`+(precioAlmuerzo(p)!==dia.precio?` · ${fmt(precioAlmuerzo(p))}`:"");$("almadd").textContent="Agregar almuerzo al pedido"};
+const aviso=(t,p,btn)=>`<div class="alm"><h3>${t}</h3><p class="inc">${p}</p>${btn||""}</div>`;
+const ESCRIBE="Escríbenos por WhatsApp al 302 642 5058";
+
+const drawMenu=()=>{
+  $("days").innerHTML=hoy===0?"":[["hoy","Almuerzo de hoy"],["carta","Carta del domingo"]].map(([v,t])=>`<button type="button" role="tab" data-v="${v}" aria-selected="${v===vista}">${t}</button>`).join("");
+  const carta=vista==="carta",listo=estado==="listo",box=$("daily");
+  $("carta").hidden=!(carta&&listo&&menu.length);
+  box.hidden=!$("carta").hidden;
+  $("mdesc").textContent=carta?(hoy===0?"Carta de domingo: cocina santandereana de la casa.":"La carta completa se sirve y se pide los domingos."):(estado==="listo"&&dia.vigente&&grupos().length?"Escoge las opciones de tu almuerzo.":"Lo que hay hoy en la cocina.");
+  if(estado==="cargando"){box.innerHTML=`<div class="alm"><p class="inc">Cargando el menú de hoy…</p></div>`;return}
+  if(estado==="error"){box.innerHTML=aviso("No pudimos cargar el menú de hoy","Intenta otra vez o pregúntalo por WhatsApp al 302 642 5058.",`<div class="btns"><button class="btn g" type="button" id="retry">Intentar otra vez</button></div>`);return}
+  if(carta){if(!menu.length)box.innerHTML=aviso("Aún no publicamos la carta",`${ESCRIBE} y te contamos qué hay.`);return}
+  const g=grupos(),hayAlm=g.length||dia.precio;
+  if(!dia.vigente){box.innerHTML=aviso(dia.tarde?"El almuerzo de hoy ya terminó":"Aún no publicamos el almuerzo de hoy",`${dia.tarde?`${hoy===6?"El lunes":"Mañana"} publicamos el nuevo almuerzo. `:""}${ESCRIBE} y te contamos qué hay.`);return}
+  if(!dia.activo||(!hayAlm&&!dia.especiales.length)){box.innerHTML=aviso("Hoy no hay almuerzo del día publicado",esc(dia.nota)||`${ESCRIBE} y te contamos qué hay.`);return}
+  box.innerHTML=`<div class="alm">${hayAlm?`<div class="top"><h3>${esc(dia.titulo)||"Almuerzo del día"}</h3>${dia.precio?`<span class="price">${fmt(dia.precio)}</span>`:""}</div>
   ${dia.incluye?`<p class="inc">Incluye: ${esc(dia.incluye)}</p>`:""}${dia.nota?`<p class="inc"><b>${esc(dia.nota)}</b></p>`:""}
   ${g.map((x,gi)=>x.opciones.length===1?`<p class="fixed"><b>${esc(x.nombre)}:</b> ${esc(x.opciones[0])}</p>`:`<fieldset><legend>${esc(x.nombre)}</legend><div class="opts">${x.opciones.map((o,i)=>`<label class="opt"><input type="radio" name="alm-${gi}" value="${i}"${i?"":" checked"}> ${esc(o)}</label>`).join("")}</div></fieldset>`).join("")}
-  ${g.length?`<p class="sum" id="almsum"></p>`:""}
+  ${g.length?`<p class="sum" id="almsum" aria-live="polite"></p>`:""}
   <div class="btns"><button class="btn g" type="button" id="almadd">Agregar almuerzo al pedido</button></div>`:""}
-  ${dia.especiales.length?`<h3 class="esp">${hasAlm?"También hoy":"Platos de hoy"}</h3>${dia.especiales.map((e,i)=>`<div class="item"><h3>${esc(e.nombre)}</h3><span class="price">${fmt(+e.precio||0)}</span>${e.detalle?`<p>${esc(e.detalle)}</p>`:""}<button class="add" type="button" data-id="esp-${i}">Agregar</button></div>`).join("")}`:""}
+  ${dia.especiales.length?`<h3 class="esp">${hayAlm?"También hoy":"Platos de hoy"}</h3>${dia.especiales.map(e=>`<div class="item"><h3>${esc(e.nombre)}</h3><span class="price">${fmt(e.precio)}</span>${e.detalle?`<p>${esc(e.detalle)}</p>`:""}<button class="add" type="button" data-id="${esc(e.id)}">Agregar</button></div>`).join("")}`:""}
   <div class="btns sharebox"><button class="btn sh" type="button" id="share">Compartir menú del día</button></div><p class="hint" id="sherr" hidden></p>
   </div>`;
-  almSum();if(window.__draw)window.__draw();
+  almResumen();
 };
-const almGroups=()=>{const m=new Map();dia.grupos.forEach(x=>{if(!x||!x.nombre||!Array.isArray(x.opciones))return;const k=String(x.nombre).trim().toLowerCase();if(!m.has(k))m.set(k,{nombre:x.nombre,opciones:[]});x.opciones.forEach(o=>{if(o&&!m.get(k).opciones.includes(o))m.get(k).opciones.push(o)})});return [...m.values()].filter(x=>x.opciones.length)};
-const almPick=()=>almGroups().map((x,gi)=>x.opciones[+(document.querySelector(`input[name="alm-${gi}"]:checked`)?.value||0)]);
-const almSum=()=>{const e=document.getElementById("almsum");if(e)e.textContent="Tu almuerzo: "+almPick().join(" · ")};
-document.getElementById("days").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;vista=b.dataset.v;drawDia()});
-document.getElementById("daily").addEventListener("change",almSum);
-document.getElementById("daily").addEventListener("click",e=>{const b=e.target.closest("#share");if(!b||!dia||!window.__shareMenu)return;window.__shareMenu({grupos:almGroups(),especiales:dia.especiales,precio:dia.precio},b,document.getElementById("sherr"))});
+$("days").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(!b)return;vista=b.dataset.v;drawMenu();drawPedido()});
+
+/* ---------- Pedido ---------- */
+// Se guarda solo para el día en que se armó: los platos y precios cambian a diario.
+let cart={};
+try{const x=JSON.parse(localStorage.getItem("potrillo-pedido")||"{}");if(x.dia===hoyFecha&&x.items)cart=x.items;["potrillo-cart","potrillo-extra"].forEach(k=>localStorage.removeItem(k))}catch(e){}
+const guardar=()=>{try{localStorage.setItem("potrillo-pedido",JSON.stringify({dia:hoyFecha,items:cart}))}catch(e){}};
+const lineas=()=>estado==="listo"?Object.keys(cart).filter(k=>all[k]):[];
+const total=()=>lineas().reduce((a,k)=>a+all[k].p*cart[k].q,0);
+const count=()=>lineas().reduce((a,k)=>a+cart[k].q,0);
+// Al cargar o cambiar el menú: vuelve a poner los precios vigentes y quita lo que ya no se vende hoy.
+const reconciliar=()=>{
+  Object.keys(all).forEach(k=>delete all[k]);
+  if(hoy===0)menu.forEach(g=>g.items.forEach(i=>all[i.id]={n:i.n,p:i.p}));
+  if(almDisponible())dia.especiales.forEach(e=>all[e.id]={n:e.nombre,p:e.precio});
+  let cambio=false;const g=dia?grupos():[];
+  Object.keys(cart).forEach(k=>{
+    const c=cart[k];
+    if(c&&Array.isArray(c.picks)&&almDisponible()&&c.picks.length===g.length&&c.picks.every((p,i)=>g[i].opciones.includes(p)))all[k]=almItem(c.picks);
+    if(!c||!(c.q>0)||!all[k]){delete cart[k];cambio=true}
+    else if(c.p!==all[k].p){c.p=all[k].p;cambio=true}
+  });
+  $("cambio").hidden=!cambio;
+};
+const agregar=(k,picks)=>{const c=cart[k]||(cart[k]={q:0});c.q++;c.p=all[k].p;if(picks)c.picks=picks;$("cambio").hidden=true;drawPedido()};
+const drawPedido=()=>{
+  const ks=lineas();
+  $("lines").innerHTML=ks.length?ks.map(k=>{const n=esc(all[k].n),id=esc(k);return `<div class="line"><span>${n}</span><span class="qty"><button type="button" data-d="-1" data-k="${id}" aria-label="Quitar uno de ${n}">−</button><b>${cart[k].q}</b><button type="button" data-d="1" data-k="${id}" aria-label="Agregar uno de ${n}">+</button></span><span class="t">${fmt(all[k].p*cart[k].q)}</span></div>`}).join(""):`<p class="empty">Aún no has agregado platos. Ve al <a href="#menu">menú</a> y toca Agregar.</p>`;
+  $("totrow").hidden=!ks.length;$("tot").textContent=fmt(total());
+  document.querySelectorAll(".add").forEach(b=>{const q=all[b.dataset.id]&&cart[b.dataset.id]?.q||0;b.classList.toggle("in",q>0);b.textContent=q?`Agregado (${q}) · otro más`:"Agregar"});
+  const c=count(),bar=$("cartbar");bar.hidden=!c||location.hash==="#qr";bar.textContent=`Ver pedido · ${c} ${c===1?"plato":"platos"} · ${fmt(total())}`;
+  if(estado==="listo")guardar();
+  armar();
+};
+$("cols").addEventListener("click",e=>{const b=e.target.closest(".add");if(b&&all[b.dataset.id])agregar(b.dataset.id)});
+$("daily").addEventListener("change",almResumen);
+$("daily").addEventListener("click",e=>{
+  if(e.target.closest("#retry")){estado="cargando";drawMenu();cargar();return}
+  const s=e.target.closest("#share");
+  if(s){if(dia&&window.__shareMenu)window.__shareMenu({grupos:grupos(),especiales:dia.especiales,precio:dia.precio},s,$("sherr"));return}
+  const a=e.target.closest(".add");if(a){if(all[a.dataset.id])agregar(a.dataset.id);return}
+  if(!e.target.closest("#almadd")||!almDisponible())return;
+  const p=elegido(),k="alm-"+(p.join("|")||"base");all[k]=almItem(p);agregar(k,p);
+  $("almadd").textContent=`Agregado (${cart[k].q}) · agregar otro`;
+});
+$("lines").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k,d=b.dataset.d;cart[k].q+=+d;if(cart[k].q<=0)delete cart[k];drawPedido();[...document.querySelectorAll("#lines button")].find(x=>x.dataset.k===k&&x.dataset.d===d)?.focus()});
+$("clear").addEventListener("click",()=>{cart={};$("err").hidden=true;$("cambio").hidden=true;drawPedido()});
+const mode=()=>document.querySelector('input[name="mode"]:checked').value;
+const syncMode=()=>{$("addrl").hidden=mode()!=="Domicilio"};
+document.querySelectorAll('input[name="mode"]').forEach(r=>r.addEventListener("change",syncMode));syncMode();
+// Prepara el enlace de WhatsApp y devuelve qué falta (vacío si el pedido está completo).
+const armar=()=>{
+  const zona=document.querySelector('input[name="zona"]:checked')?.value||"",name=$("fn").value.trim(),addr=$("fa").value.trim(),notes=$("fx").value.trim(),m=mode();
+  let msg="";
+  if(estado!=="listo")msg="No hemos podido confirmar el menú y los precios de hoy. Intenta otra vez o escríbenos al 302 642 5058.";
+  else if(!count())msg="Agrega al menos un plato del menú.";
+  else if(!name)msg="Escribe tu nombre.";
+  else if(m==="Domicilio"&&!zona)msg="Escoge el lugar de entrega: vereda Pajonal, Tejaditos o Monteredondo.";
+  else if(m==="Domicilio"&&!addr)msg="Escribe la dirección o indicaciones para el domicilio.";
+  const platos=lineas().map(k=>`• ${cart[k].q} x ${all[k].n} — ${fmt(all[k].p*cart[k].q)}`);
+  const text=["Hola, quiero hacer un pedido en La Fonda El Potrillo:","",...platos,"",`Total platos: ${fmt(total())}`,`Tipo: ${m}`,`Nombre: ${name}`,...(m==="Domicilio"?[`Lugar: ${zona}`,`Dirección: ${addr}`,"Valor del domicilio: por confirmar"]:[]),...(notes?[`Notas: ${notes}`]:[])].join("\n");
+  $("send").href=msg?`https://wa.me/${WA}`:`https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+  return msg;
+};
+$("of").addEventListener("input",armar);$("of").addEventListener("change",armar);
+$("of").addEventListener("submit",e=>e.preventDefault());
+$("send").addEventListener("click",e=>{const msg=armar(),err=$("err");err.hidden=!msg;if(msg){e.preventDefault();err.textContent=msg}});
+
+/* ---------- Noticias ---------- */
+let newsKey="";
+const cerrarNews=()=>{try{sessionStorage.setItem("potrillo-news",newsKey)}catch(e){}$("news").close()};
+$("newsok").addEventListener("click",cerrarNews);
+$("news").addEventListener("click",e=>{if(e.target===$("news"))cerrarNews()});
+$("news").addEventListener("cancel",()=>{try{sessionStorage.setItem("potrillo-news",newsKey)}catch(e){}});
 const showNews=list=>{
-  if(!Array.isArray(list))return;
-  const hoyCO=new Date(Date.now()-5*3600e3).toISOString().slice(0,10);
-  const ns=list.filter(n=>n&&(n.titulo||n.texto)&&(!n.hasta||hoyCO<=n.hasta));
-  if(!ns.length)return;
-  const key=JSON.stringify(ns);try{if(sessionStorage.getItem("potrillo-news")===key)return}catch(e){}
-  const d=document.getElementById("news");
-  document.getElementById("newsl").innerHTML=ns.map(n=>`<article>${n.titulo?`<h3>${esc(n.titulo)}</h3>`:""}${n.texto?`<p>${esc(n.texto).replace(/\n/g,"<br>")}</p>`:""}</article>`).join("");
-  const close=()=>{try{sessionStorage.setItem("potrillo-news",key)}catch(e){}d.close()};
-  document.getElementById("newsok").onclick=close;
-  d.addEventListener("click",e=>{if(e.target===d)close()});
-  d.addEventListener("cancel",()=>{try{sessionStorage.setItem("potrillo-news",key)}catch(e){}});
-  if(location.hash!=="#qr"){try{d.showModal()}catch(e){d.setAttribute("open","")}}
+  const ns=list.filter(n=>n&&(n.titulo||n.texto)&&(!n.hasta||hoyFecha<=n.hasta));
+  if(!ns.length||location.hash==="#qr"||$("news").open)return;
+  newsKey=JSON.stringify(ns);try{if(sessionStorage.getItem("potrillo-news")===newsKey)return}catch(e){}
+  $("newsl").innerHTML=ns.map(n=>`<article>${n.titulo?`<h3>${esc(n.titulo)}</h3>`:""}${n.texto?`<p>${esc(n.texto).replace(/\n/g,"<br>")}</p>`:""}</article>`).join("");
+  try{$("news").showModal()}catch(e){$("news").setAttribute("open","")}
 };
-const loadDia=async()=>{
-  if(!CFG.SUPABASE_URL){diaErr=true;drawDia();return}
-  const t=setTimeout(()=>{if(!dia){diaErr=true;drawDia()}},10000);
+
+/* ---------- Carga desde Supabase ---------- */
+const leer=async()=>{
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
   try{
-    const r=await fetch(`${CFG.SUPABASE_URL}/rest/v1/menu_dia?id=eq.1&select=*`,{headers:{apikey:CFG.SUPABASE_ANON_KEY}});
+    const r=await fetch(`${CFG.SUPABASE_URL}/rest/v1/menu_dia?id=eq.1&select=*`,{headers:{apikey:CFG.SUPABASE_ANON_KEY},cache:"no-store",signal:c.signal});
     if(!r.ok)throw new Error(r.status);
-    const row=(await r.json())[0];if(!row)throw new Error("vacío");
-    const nowD=new Date(),cut=new Date(Date.UTC(nowD.getUTCFullYear(),nowD.getUTCMonth(),nowD.getUTCDate(),22));if(nowD<cut)cut.setUTCDate(cut.getUTCDate()-1);
-    const pub=row.almuerzo_actualizado?new Date(row.almuerzo_actualizado):null;
-    dia={vigente:!!pub&&pub>cut,tarde:((nowD.getUTCHours()+19)%24)>=17,activo:row.activo!==false,titulo:row.titulo||"",precio:+row.precio||0,incluye:row.incluye||"",nota:row.nota||"",grupos:Array.isArray(row.grupos)?row.grupos:[],especiales:Array.isArray(row.especiales)?row.especiales.filter(e=>e&&e.nombre):[]};
-    dia.especiales.forEach((e,i)=>all["esp-"+i]={id:"esp-"+i,n:e.nombre,p:+e.precio||0});
-    showNews(row.noticias);
-    if(Array.isArray(row.carta)){const c=normCarta(row.carta);if(c.length){menu=c;renderCarta();if(window.__draw)window.__draw()}}
-    diaErr=false;
-  }catch(e){diaErr=true}
-  clearTimeout(t);drawDia();
+    const row=(await r.json())[0];if(!row)throw new Error("vacío");return row;
+  }finally{clearTimeout(t)}
 };
+let ultima=0,confirmado=0; // último intento y última lectura buena
+const cargar=async()=>{
+  ultima=Date.now();
+  let row;
+  try{row=await leer()}catch(e){try{row=await leer()}catch(e2){}}
+  if(!row){if(estado==="listo"&&Date.now()-confirmado<15*60e3)return;estado="error";drawMenu();drawPedido();return}
+  confirmado=Date.now();
+  const corte=new Date();corte.setUTCHours(22,0,0,0);if(Date.now()<corte)corte.setUTCDate(corte.getUTCDate()-1); // 5:00 pm en Colombia
+  const pub=row.almuerzo_actualizado?new Date(row.almuerzo_actualizado):null,vigente=!!pub&&pub>corte,tarde=ahora().mins>=1020;
+  const nueva=JSON.stringify([row,vigente,tarde]);
+  if(estado==="listo"&&nueva===cruda)return;
+  cruda=nueva;estado="listo";
+  const noticias=Array.isArray(row.noticias)?row.noticias:[];
+  menu=Array.isArray(row.carta)?normCarta(row.carta):[];
+  dia={vigente,tarde,activo:row.activo!==false,titulo:row.titulo||"",precio:+row.precio||0,incluye:row.incluye||"",nota:row.nota||"",grupos:Array.isArray(row.grupos)?row.grupos:[],
+    especiales:Array.isArray(row.especiales)?row.especiales.filter(e=>e&&e.nombre).map(e=>({id:"esp-"+slug(e.nombre),nombre:e.nombre,detalle:e.detalle||"",precio:+e.precio||0})):[]};
+  drawCarta();reconciliar();drawHorario();drawMenu();drawPedido();showNews(noticias);
+};
+// La página puede quedar abierta horas en el celular: se pone al día al volver a ella.
+const alDia=()=>{if(document.hidden)return;if(ahora().fecha!==hoyFecha){location.reload();return}drawHorario();if(estado==="error"||Date.now()-ultima>3*60e3)cargar()};
+document.addEventListener("visibilitychange",alDia);setInterval(alDia,60e3);
 
-const days=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
-const now=new Date(),dow=now.getDay(),mins=now.getHours()*60+now.getMinutes();
-document.getElementById("hours").innerHTML=[["Lunes a sábado","12:00 pm – 2:00 pm",dow>=1&&dow<=6],["Domingos","12:00 pm – 3:30 pm",dow===0],["Domicilios","12:00 pm – 2:00 pm",false]].map(r=>`<div class="row${r[2]?" today":""}"><span>${r[0]}${r[2]?" (hoy)":""}</span><span>${r[1]}</span></div>`).join("");
-const closeAt=dow===0?15*60+30:14*60;
-const open=mins>=720&&mins<closeAt;
-const stat=document.getElementById("stat"),dot=document.getElementById("dot");
-if(open){stat.textContent=mins<840?"Abierto ahora · domicilios hasta las 2:00 pm":`Abierto ahora hasta las ${dow===0?"3:30":"2:00"} pm`}
-else{dot.classList.add("off");stat.textContent=mins<720?"Abrimos hoy a las 12:00 pm":`Cerrado · ${days[(dow+1)%7].toLowerCase()} abrimos a las 12:00 pm`}
-
-const URL_MENU=location.href.split("#")[0];
+/* ---------- Tarjeta con código QR (#qr) ---------- */
 let qrDone=false;
-const makeQR=()=>{
-  if(qrDone)return;
-  const box=document.getElementById("qbox");
-  if(typeof qrcode!=="function"){box.innerHTML="<p>No se pudo cargar el código QR. Revisa la conexión y recarga.</p>";return}
-  const q=qrcode(0,"M");q.addData(URL_MENU);q.make();
+const pintarQR=()=>{
+  if(qrDone)return;qrDone=true;
+  const q=qrcode(0,"M");q.addData(location.origin+location.pathname);q.make();
   const n=q.getModuleCount(),m=4,px=12,S=(n+2*m)*px,c=document.createElement("canvas");
   c.width=c.height=S;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,S,S);x.fillStyle="#1d120b";
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*px,(r+m)*px,px,px);
   const img=new Image();img.alt="Código QR que abre el menú de La Fonda El Potrillo";img.src=c.toDataURL("image/png");
-  box.innerHTML="";box.appendChild(img);qrDone=true;
+  $("qbox").replaceChildren(img);
 };
-const route=()=>{const on=location.hash==="#qr";document.body.classList.toggle("qrmode",on);if(on){makeQR();scrollTo(0,0)}};
-addEventListener("hashchange",route);route();
+const makeQR=()=>{
+  if(typeof qrcode==="function"){pintarQR();return}
+  const s=document.createElement("script");
+  s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+  s.onload=pintarQR;s.onerror=()=>{$("qbox").innerHTML="<p>No se pudo cargar el código QR. Revisa la conexión y recarga.</p>"};
+  document.head.appendChild(s);
+};
+const route=()=>{const on=location.hash==="#qr";document.body.classList.toggle("qrmode",on);if(on){if($("news").open)$("news").close();makeQR();scrollTo(0,0)}};
+addEventListener("hashchange",()=>{route();drawPedido()});route();
 
-const WA="573026425058";
-let cart={};
-try{cart=JSON.parse(localStorage.getItem("potrillo-cart")||"{}")}catch(e){}
-let extra={};
-const hoyKey=new Date().toDateString();
-try{const x=JSON.parse(localStorage.getItem("potrillo-extra")||"{}");if(x.dia===hoyKey)extra=x.items||{}}catch(e){}
-Object.entries(extra).forEach(([k,v])=>{if(v&&v.n&&v.p>=0&&!all[k])all[k]={id:k,n:v.n,p:v.p}});
-Object.keys(cart).forEach(k=>{if(!all[k]||!(cart[k]>0))delete cart[k]});
-const save=()=>{const x={};Object.keys(cart).forEach(k=>{x[k]={n:all[k].n,p:all[k].p}});try{localStorage.setItem("potrillo-cart",JSON.stringify(cart));localStorage.setItem("potrillo-extra",JSON.stringify({dia:hoyKey,items:x}))}catch(e){}};
-const $=id=>document.getElementById(id);
-const total=()=>Object.entries(cart).reduce((a,[k,q])=>a+all[k].p*q,0);
-const count=()=>Object.values(cart).reduce((a,q)=>a+q,0);
-const draw=()=>{
-  const ks=Object.keys(cart);
-  $("lines").innerHTML=ks.length?ks.map(k=>`<div class="line"><span>${all[k].n}</span><span class="qty"><button type="button" data-d="-1" data-k="${k}" aria-label="Quitar uno de ${all[k].n}">−</button><b>${cart[k]}</b><button type="button" data-d="1" data-k="${k}" aria-label="Agregar uno de ${all[k].n}">+</button></span><span class="t">${fmt(all[k].p*cart[k])}</span></div>`).join(""):`<p class="empty">Aún no has agregado platos. Ve al <a href="#menu">menú</a> y toca Agregar.</p>`;
-  $("totrow").hidden=!ks.length;$("tot").textContent=fmt(total());
-  document.querySelectorAll(".add").forEach(b=>{const q=cart[b.dataset.id]||0;b.classList.toggle("in",q>0);b.textContent=q?`Agregado (${q}) · otro más`:"Agregar"});
-  const c=count(),bar=$("cartbar");bar.hidden=!c||location.hash==="#qr";bar.textContent=`Ver pedido · ${c} ${c===1?"plato":"platos"} · ${fmt(total())}`;
-  save();build();
-};
-$("cols").addEventListener("click",e=>{const b=e.target.closest(".add");if(!b||b.disabled)return;cart[b.dataset.id]=(cart[b.dataset.id]||0)+1;draw()});
-$("daily").addEventListener("click",e=>{
-  const a=e.target.closest(".add");if(a){cart[a.dataset.id]=(cart[a.dataset.id]||0)+1;draw();return}
-  if(!e.target.closest("#almadd")||!dia)return;const p=almPick(),k="alm-"+(p.join("|")||"base");all[k]={id:k,n:(dia.titulo||"Almuerzo del día")+(p.length?` (${p.join(", ")})`:""),p:dia.precio};cart[k]=(cart[k]||0)+1;draw();$("almadd").textContent=`Agregado (${cart[k]}) · agregar otro`;});
-$("lines").addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k;cart[k]+=+b.dataset.d;if(cart[k]<=0)delete cart[k];draw()});
-$("clear").addEventListener("click",()=>{cart={};$("err").hidden=true;draw()});
-const mode=()=>document.querySelector('input[name="mode"]:checked').value;
-const syncMode=()=>{$("addrl").hidden=mode()!=="Domicilio"};
-document.querySelectorAll('input[name="mode"]').forEach(r=>r.addEventListener("change",syncMode));syncMode();
-const dmins=mins;
-$("dnote").textContent=(dmins>=720&&dmins<840)?"Domicilios abiertos ahora, hasta las 2:00 pm.":"Los domicilios son de 12:00 pm a 2:00 pm. Puedes dejar tu pedido listo y enviarlo en ese horario.";
-const build=()=>{
-  const zona=document.querySelector('input[name="zona"]:checked')?.value||"",name=$("fn").value.trim(),addr=$("fa").value.trim(),notes=$("fx").value.trim(),m=mode();
-  let msg="";
-  if(!count())msg="Agrega al menos un plato del menú.";
-  else if(!name)msg="Escribe tu nombre.";
-  else if(m==="Domicilio"&&!zona)msg="Escoge el lugar de entrega: vereda Pajonal, Tejaditos o Monteredondo.";
-  else if(m==="Domicilio"&&!addr)msg="Escribe la dirección o indicaciones para el domicilio.";
-  const lines=Object.entries(cart).map(([k,q])=>`• ${q} x ${all[k].n} — ${fmt(all[k].p*q)}`);
-  const text=["Hola, quiero hacer un pedido en La Fonda El Potrillo:","",...lines,"",`Total platos: ${fmt(total())}`,`Tipo: ${m}`,`Nombre: ${name}`,...(m==="Domicilio"?[`Lugar: ${zona}`,`Dirección: ${addr}`,"Valor del domicilio: por confirmar"]:[]),...(notes?[`Notas: ${notes}`]:[])].join("\n");
-  $("send").href=`https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
-  return msg;
-};
-$("of").addEventListener("input",build);$("of").addEventListener("change",build);
-$("of").addEventListener("submit",e=>e.preventDefault());
-$("send").addEventListener("click",e=>{const msg=build(),err=$("err");if(msg){e.preventDefault();err.textContent=msg;err.hidden=false}else err.hidden=true});
-addEventListener("hashchange",draw);
-draw();
-window.__draw=draw;
-drawDia();
-loadDia();
+drawHorario();drawMenu();drawPedido();cargar();
 }
 </script>
 </body>
