@@ -1,0 +1,48 @@
+# Supabase pausa los proyectos gratis con poca actividad durante 7 días.
+# Esta tarea lee el menú varias veces al día, igual que lo hace la página. No escribe ni cambia datos.
+# Ayuda a evitar la pausa, pero Supabase no lo garantiza:
+# https://supabase.com/docs/guides/platform/free-project-pausing
+name: Mantener Supabase activo
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"   # cada 4 horas (6 veces al día)
+  workflow_dispatch:          # botón "Run workflow" para probarla a mano
+  pull_request:               # se prueba sola cuando un PR cambia este archivo o config.js
+    paths:
+      - .github/workflows/mantener-supabase-activo.yml
+      - config.js
+
+permissions:
+  contents: read
+
+jobs:
+  leer-menu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Leer el menú en Supabase
+        run: |
+          # Usa la misma dirección y clave pública que la página (config.js).
+          url=$(sed -n 's/.*SUPABASE_URL: *"\([^"]*\)".*/\1/p' config.js)
+          key=$(sed -n 's/.*SUPABASE_ANON_KEY: *"\([^"]*\)".*/\1/p' config.js)
+          if [ -z "$url" ] || [ -z "$key" ]; then
+            echo "::error::No se encontraron los datos de Supabase en config.js"
+            exit 1
+          fi
+
+          if ! fila=$(curl -sS --fail --max-time 30 --retry 3 --retry-delay 10 --retry-all-errors \
+              -H "apikey: $key" "$url/rest/v1/menu_dia?id=eq.1&select=id,actualizado"); then
+            echo "::error::Supabase no respondió. Revisa en supabase.com/dashboard si el proyecto está en pausa."
+            exit 1
+          fi
+
+          if ! echo "$fila" | jq -e 'length == 1 and .[0].id == 1' > /dev/null; then
+            echo "::error::Supabase respondió, pero sin el menú: $fila"
+            exit 1
+          fi
+          echo "Supabase está activo. Última edición del menú: $(echo "$fila" | jq -r '.[0].actualizado')"

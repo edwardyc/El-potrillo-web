@@ -22,3 +22,10 @@
 Si una opción cambia el precio del almuerzo, se escribe el precio completo entre paréntesis al final: `Carne a la plancha (18k)` cobra $18.000.
 
 El administrador entra a `admin.html`, escribe las opciones del día (una por línea) y toca **Guardar menú**. Los clientes lo ven al recargar la página.
+
+## Para que Supabase no pause el proyecto
+
+El plan gratis de Supabase pausa los proyectos con poca actividad durante 7 días. `.github/workflows/mantener-supabase-activo.yml` lee el menú cada 4 horas para evitarlo; no cambia datos. Supabase no garantiza que baste: la única garantía es el plan Pro.
+
+- **Si falla**, GitHub lo marca en rojo en la pestaña *Actions*. Si el proyecto está en pausa, se reanuda desde el panel de Supabase (*Resume project*).
+- **GitHub desactiva las tareas programadas tras 60 días sin cambios en el repositorio** (editar el menú en el panel no cuenta). Para reactivarla: *Actions → Mantener Supabase activo → Enable workflow*.
