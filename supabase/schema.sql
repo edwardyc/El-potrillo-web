@@ -36,10 +36,7 @@ drop policy if exists "menu publico" on public.menu_dia;
 create policy "menu publico" on public.menu_dia
   for select to anon, authenticated using (true);
 
--- Solo usuarios con sesión iniciada (el administrador) pueden cambiarlo.
-drop policy if exists "admin edita" on public.menu_dia;
-create policy "admin edita" on public.menu_dia
-  for update to authenticated using (true) with check (true);
+-- Quién puede cambiarlo: ver administrador.sql (correrlo después de este archivo).
 
 create or replace function public.menu_dia_touch() returns trigger
 language plpgsql as $$ begin new.actualizado := now(); return new; end $$;
