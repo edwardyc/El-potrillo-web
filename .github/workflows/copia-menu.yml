@@ -1,0 +1,62 @@
+# Guarda cada semana una copia del menú en respaldo/menu.json.
+# Solo copia lo que la página ya muestra a los clientes, y no cambia nada en Supabase.
+# Los cambios en el repositorio también evitan que GitHub apague las tareas programadas a los 60 días.
+name: Copia semanal del menú
+
+on:
+  schedule:
+    - cron: "37 22 * * 0"   # domingos, 5:37 pm hora Colombia
+  workflow_dispatch:         # botón "Run workflow" para hacer una copia en cualquier momento
+  pull_request:              # se prueba sola, sin guardar, cuando un PR cambia este archivo
+    paths:
+      - .github/workflows/copia-menu.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: copia-menu
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Leer el menú y preparar la copia
+        run: |
+          url=$(sed -n 's/.*SUPABASE_URL: *"\([^"]*\)".*/\1/p' config.js)
+          key=$(sed -n 's/.*SUPABASE_ANON_KEY: *"\([^"]*\)".*/\1/p' config.js)
+          campos=activo,titulo,precio,incluye,nota,grupos,especiales,carta,noticias,actualizado
+
+          if ! fila=$(curl -sS --fail --max-time 30 --retry 3 --retry-delay 10 --retry-all-errors \
+              -H "apikey: $key" "$url/rest/v1/menu_dia?id=eq.1&select=$campos"); then
+            echo "::error::Supabase no respondió. No se hizo la copia; la anterior sigue intacta."
+            exit 1
+          fi
+
+          if ! echo "$fila" | jq -e 'length == 1 and (.[0].carta | type == "array")' > /dev/null; then
+            echo "::error::Supabase respondió sin el menú. No se hizo la copia; la anterior sigue intacta."
+            exit 1
+          fi
+
+          # Las noticias vencidas no se copian, porque la página tampoco las muestra.
+          mkdir -p respaldo
+          echo "$fila" | jq --arg hoy "$(TZ=America/Bogota date +%F)" \
+            '.[0] | .noticias |= map(select((.hasta // "") == "" or .hasta >= $hoy))' > respaldo/menu.json
+          jq -r '"Copia lista: \([.carta[].items | length] | add // 0) platos en la carta."' respaldo/menu.json
+
+      - name: Guardar la copia en el repositorio
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          git add respaldo/menu.json
+          if git diff --cached --quiet; then
+            echo "El menú no ha cambiado desde la última copia."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Copia semanal del menú"
+          git pull --rebase origin main
+          git push origin HEAD:main
