@@ -19,6 +19,6 @@
 
 ## Uso diario
 
-El administrador entra a `admin.html`, escribe las opciones del día (una por línea) y toca **Guardar menú**. Los clientes lo ven al recargar la página.
-
 Si una opción cambia el precio del almuerzo, se escribe el precio completo entre paréntesis al final: `Carne a la plancha (18k)` cobra $18.000.
+
+El administrador entra a `admin.html`, escribe las opciones del día (una por línea) y toca **Guardar menú**. Los clientes lo ven al recargar la página.
