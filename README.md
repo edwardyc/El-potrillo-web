@@ -28,4 +28,11 @@ El administrador entra a `admin.html`, escribe las opciones del día (una por l�
 El plan gratis de Supabase pausa los proyectos con poca actividad durante 7 días. `.github/workflows/mantener-supabase-activo.yml` lee el menú cada 4 horas para evitarlo; no cambia datos. Supabase no garantiza que baste: la única garantía es el plan Pro.
 
 - **Si falla**, GitHub lo marca en rojo en la pestaña *Actions*. Si el proyecto está en pausa, se reanuda desde el panel de Supabase (*Resume project*).
-- **GitHub desactiva las tareas programadas tras 60 días sin cambios en el repositorio** (editar el menú en el panel no cuenta). Para reactivarla: *Actions → Mantener Supabase activo → Enable workflow*.
+- **GitHub desactiva las tareas programadas tras 60 días sin cambios en el repositorio** (editar el menú en el panel no cuenta). La copia semanal ayuda a evitarlo. Si pasa, se reactiva en *Actions → Mantener Supabase activo → Enable workflow*.
+
+## Copia de seguridad del menú
+
+Cada domingo a las 5:37 pm, `.github/workflows/copia-menu.yml` guarda el menú, la carta y las noticias vigentes en `respaldo/menu.json`. Si nada cambió, no guarda nada. Las copias anteriores quedan en el historial de ese archivo (*History*).
+
+- **Hacer una copia ya:** *Actions → Copia semanal del menú → Run workflow*.
+- **Recuperar la carta:** en Supabase, *Table Editor → menu_dia*, abrir la celda `carta`, pegar lo que hay en `"carta"` dentro de la copia y guardar. Los demás campos se recuperan igual.
