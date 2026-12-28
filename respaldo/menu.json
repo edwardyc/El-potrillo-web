@@ -1,0 +1,174 @@
+{
+  "activo": true,
+  "titulo": "Almuerzo del día",
+  "precio": 16000,
+  "incluye": "",
+  "nota": "",
+  "grupos": [
+    {
+      "nombre": "PRINCIPIO",
+      "opciones": [
+        "Guiso de ahuyama"
+      ]
+    },
+    {
+      "nombre": "PROTEÍNA",
+      "opciones": [
+        "Carne a la plancha (18k)",
+        "Pollo en salsa",
+        "Lomo de cerdo",
+        "Pollo frito"
+      ]
+    },
+    {
+      "nombre": "SOPA",
+      "opciones": [
+        "Mazorca"
+      ]
+    }
+  ],
+  "especiales": [],
+  "carta": [
+    {
+      "s": "Entradas",
+      "items": [
+        {
+          "d": "Chorizo artesanal de cerdo acompañado de yuca al vapor.",
+          "n": "Chorizo acaramelado",
+          "p": 12000,
+          "id": "chorizo"
+        },
+        {
+          "d": "Chicharrones fritos de cerdo acompañados de yuca al vapor.",
+          "n": "Chicharrones fritos",
+          "p": 20000,
+          "id": "chicharron"
+        }
+      ]
+    },
+    {
+      "s": "Platos",
+      "items": [
+        {
+          "d": "Chatas de res (250 a 300 gr), arepa santandereana, papa a la francesa y ensalada de la casa.",
+          "n": "Churrasquito",
+          "p": 35000,
+          "id": "churrasquito"
+        },
+        {
+          "d": "300 gr de carne santandereana, papa a la francesa y ensalada de la casa.",
+          "n": "Semi oreada",
+          "p": 32000,
+          "id": "semioreada"
+        },
+        {
+          "d": "300 gr de pechuga a la plancha, arepa santandereana, papa a la francesa y ensalada de la casa.",
+          "n": "Pechuga",
+          "p": 32000,
+          "id": "pechuga"
+        },
+        {
+          "d": "500 gr de mojarra, arroz al pimentón, patacones y ensalada de la casa.",
+          "n": "Mojarra frita",
+          "p": 32000,
+          "id": "mojarra"
+        },
+        {
+          "d": "300 gr de sobrebarriga, yuca al vapor, arepa santandereana y ensalada de la casa.",
+          "n": "Sobrebarriga",
+          "p": 32000,
+          "id": "sobrebarriga"
+        },
+        {
+          "d": "300 gr de costillitas, papa a la francesa, arepa santandereana y ensalada de la casa.",
+          "n": "Costillas BBQ",
+          "p": 32000,
+          "id": "costillas"
+        },
+        {
+          "d": "Arroz con pepitoria, cabro asado, yuca al vapor y arepa santandereana.",
+          "n": "Cabro con pepitoria",
+          "p": 35000,
+          "id": "cabro"
+        },
+        {
+          "d": "",
+          "n": "Pechuga hawaiana",
+          "p": 35000,
+          "id": "hawaiana"
+        }
+      ]
+    },
+    {
+      "s": "Picadas",
+      "items": [
+        {
+          "d": "Carne oreada, sobrebarriga, pollo, rellena, chorizo, papa amarilla, yuca y arepa santandereana.",
+          "n": "Picada de $50.000",
+          "p": 50000,
+          "id": "picada50"
+        },
+        {
+          "d": "Los mismos ingredientes en la presentación de $70.000.",
+          "n": "Picada de $70.000",
+          "p": 70000,
+          "id": "picada70"
+        }
+      ]
+    },
+    {
+      "s": "Sopas",
+      "items": [
+        {
+          "d": "",
+          "n": "Sopa pequeña",
+          "p": 8000,
+          "id": "sopa"
+        },
+        {
+          "d": "Presa de gallina, sopa, arroz y yuca al vapor.",
+          "n": "Sancocho de gallina",
+          "p": 22000,
+          "id": "sancocho"
+        },
+        {
+          "d": "",
+          "n": "Ajiaco con gallina",
+          "p": 22000,
+          "id": "ajiaco"
+        },
+        {
+          "d": "Sopa de mute, arroz al pimentón y yuca al vapor.",
+          "n": "Mute santandereano",
+          "p": 20000,
+          "id": "mute"
+        },
+        {
+          "d": "",
+          "n": "Mute solo",
+          "p": 15000,
+          "id": "mute-solo"
+        }
+      ]
+    },
+    {
+      "s": "Menú infantil",
+      "items": [
+        {
+          "d": "Pechuga, papa a la francesa, jugo de caja y Bon Bon Bum.",
+          "n": "Menú infantil",
+          "p": 17000,
+          "id": "infantil"
+        }
+      ]
+    }
+  ],
+  "noticias": [
+    {
+      "hasta": "2027-01-02",
+      "texto": "Queridos clientes:\n\nLes informamos que Fonda El Potrillo estará cerrado los días:\n\n📅 24, 25, 26 y 27 de diciembre.\n📅 31 de diciembre, 1 y 2 de enero.\n\n🐴 Retomaremos nuestro servicio con total normalidad el 3 de enero.\n\nAgradecemos de corazón su comprensión y preferencia durante este año.\n\n🎄✨ Les deseamos una Navidad llena de amor, unión y felicidad, y un Año Nuevo cargado de bendiciones y prosperidad.\n\n¡Felices fiestas! ❤️\n\nCon cariño,\nRESTAURANTE FONDA EL POTRILLO",
+      "titulo": "AVISO IMPORTANTE"
+    }
+  ],
+  "actualizado": "2026-12-27T19:37:20.018162+00:00"
+}
